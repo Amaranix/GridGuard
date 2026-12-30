@@ -224,6 +224,9 @@ class Outcome(BaseModel):
 @app.post("/api/inspections/{customer_id}/plan")
 def plan(customer_id: str):
     with STORE.pg() as c:
+        # inspections has no foreign key: without this check an erased customer's id would be written again.
+        if not c.execute("SELECT 1 FROM customers WHERE customer_id = %s", (customer_id,)).fetchone():
+            raise HTTPException(404, "client inconnu ou effacé")
         c.execute("INSERT INTO inspections (customer_id) VALUES (%s) ON CONFLICT DO NOTHING", (customer_id,))
     return {"planned": int(time.time() * 1000)}
 
