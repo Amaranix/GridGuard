@@ -83,6 +83,15 @@ Avec plus de mémoire, par exemple `memory=12GB` dans `%UserProfile%\.wslconfig`
 4. Rôles : le sélecteur « Rôle » de la barre du haut change les droits. L'identité n'apparaît que pour Enquêteur et Responsable RGPD, l'effacement n'est possible que pour Responsable RGPD.
 5. Note de visite : il faut Ollama sur l'hôte avec le modèle `llama3.2:3b` (`ollama pull llama3.2:3b`). La première génération est plus lente, le temps de charger le modèle.
 
+## Tests
+
+Sans Docker, depuis la racine du projet :
+
+```bash
+pip install -r services/requirements.txt pytest
+python -m pytest tests
+```
+
 ## Limites connues
 
 - Les jeux de données sont SGCC (réel) plus des données synthétiques : identités, quartiers et compteurs de tête.
@@ -99,5 +108,6 @@ api/         FastAPI : couche de service, SSE des alertes, RBAC, RGPD, métrique
 airflow/     DAG d'orchestration
 infra/       PostgreSQL, Debezium, Prometheus, Grafana
 frontend/    tableau de bord Next.js « Bulletin météo des pertes »
+tests/       tests de la bibliothèque de features, de la couche de service et de l'API
 livrables/   fiches, rapport, présentation
 ```

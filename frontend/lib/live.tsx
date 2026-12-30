@@ -42,6 +42,7 @@ type Live = {
 const Ctx = createContext<Live | null>(null);
 const ALERT_EVERY_MS = 2500;
 const DEMO_COUNTERS: Counters = { eps: 2300, bronze: 43_912_406, silver: 43_611_020, quarantine: 1284, gold: 42_372, alertsHour: 182, lossDH: 4_816_230 };
+const without = <T,>(m: Record<string, T>, id: string) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== id));
 const hhmm = (d: Date) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
 export function LiveProvider({ children }: { children: React.ReactNode }) {
@@ -199,9 +200,10 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const runBatch = useCallback(() => {
     setBatch((b) => (b.status === "running" ? b : { ...b, status: "running", progress: 0 }));
     if (mode === "api") {
+      const failed = () => setBatch((b) => ({ ...b, status: "failed" }));
       api("/api/batch/run", { method: "POST" }).then((r) => {
-        if (!r.ok) setBatch((b) => ({ ...b, status: "failed" }));
-      });
+        if (!r.ok) failed();
+      }, failed);
       return;
     }
     let p = 0;
@@ -217,7 +219,11 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const plan = useCallback(
     (id: string) => {
       setPlanned((p) => ({ ...p, [id]: Date.now() }));
-      if (mode === "api") api(`/api/inspections/${id}/plan`, { method: "POST" });
+      if (mode !== "api") return;
+      const undo = () => setPlanned((p) => without(p, id));
+      api(`/api/inspections/${id}/plan`, { method: "POST" }).then((r) => {
+        if (!r.ok) undo();
+      }, undo);
     },
     [mode, api],
   );
@@ -225,15 +231,11 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const record = useCallback(
     (id: string, o: Outcome) => {
       setResults((r) => ({ ...r, [id]: o }));
-      if (mode === "api")
-        api(`/api/inspections/${id}/result`, { method: "POST", body: JSON.stringify({ outcome: o }) }).then((r) => {
-          if (!r.ok)
-            setResults((prev) => {
-              const next = { ...prev };
-              delete next[id];
-              return next;
-            });
-        });
+      if (mode !== "api") return;
+      const undo = () => setResults((r) => without(r, id));
+      api(`/api/inspections/${id}/result`, { method: "POST", body: JSON.stringify({ outcome: o }) }).then((r) => {
+        if (!r.ok) undo();
+      }, undo);
     },
     [mode, api],
   );
