@@ -1,0 +1,618 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-20T21:00:00+00:00",
+  "title": "Design System: GridGuard",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Bulletin Navy",
+        "canonical": "#17212b",
+        "oklch": "oklch(24.3% 0.024 248.8)",
+        "tonalRamp": [
+          "#080c0f",
+          "#1f262c",
+          "#3a434d",
+          "#57636f",
+          "#788490",
+          "#9ba6b2",
+          "#c2cad3",
+          "#eaeff5"
+        ]
+      },
+      "ink-2": {
+        "role": "primary",
+        "displayName": "Masthead Navy, lifted",
+        "canonical": "#263442",
+        "oklch": "oklch(31.9% 0.031 248.8)",
+        "tonalRamp": [
+          "#070c10",
+          "#1e262e",
+          "#374350",
+          "#546373",
+          "#748495",
+          "#99a7b6",
+          "#c0cbd6",
+          "#e8eff7"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Masthead Mist",
+        "canonical": "#c9d4de",
+        "oklch": "oklch(86.5% 0.018 245.4)",
+        "tonalRamp": [
+          "#090c0e",
+          "#21262a",
+          "#3b434a",
+          "#59636b",
+          "#7a848d",
+          "#9da6ae",
+          "#c3cad0",
+          "#ebeff3"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Bulletin Paper",
+        "canonical": "#eef2f5",
+        "oklch": "oklch(95.9% 0.006 239.8)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232527",
+          "#404244",
+          "#5e6264",
+          "#7f8385",
+          "#a2a5a8",
+          "#c7c9cb",
+          "#edeff0"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Band Grey",
+        "canonical": "#e3e9ee",
+        "oklch": "oklch(93.1% 0.009 242.8)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3e4346",
+          "#5d6266",
+          "#7e8388",
+          "#a1a6aa",
+          "#c6cacd",
+          "#eceff1"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#d3dce3",
+        "oklch": "oklch(89.0% 0.014 241.0)",
+        "tonalRamp": [
+          "#090b0d",
+          "#212629",
+          "#3d4348",
+          "#5b6268",
+          "#7b848a",
+          "#9fa6ac",
+          "#c4cace",
+          "#ebeff2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#4e5d6b",
+        "oklch": "oklch(47.1% 0.029 246.6)",
+        "tonalRamp": [
+          "#070c10",
+          "#1e262e",
+          "#37444f",
+          "#546371",
+          "#758493",
+          "#99a7b4",
+          "#c0cbd5",
+          "#e8eff6"
+        ]
+      },
+      "sea": {
+        "role": "neutral",
+        "displayName": "Sea",
+        "canonical": "#cfe3ee",
+        "oklch": "oklch(90.4% 0.026 231.6)",
+        "tonalRamp": [
+          "#070c0f",
+          "#1d272c",
+          "#36444c",
+          "#53646e",
+          "#73868f",
+          "#98a8b1",
+          "#bfcbd2",
+          "#e8f0f4"
+        ]
+      },
+      "sea-line": {
+        "role": "neutral",
+        "displayName": "Sea Line",
+        "canonical": "#9cc2d6",
+        "oklch": "oklch(79.3% 0.050 231.1)",
+        "tonalRamp": [
+          "#040d12",
+          "#142832",
+          "#294655",
+          "#436778",
+          "#64889b",
+          "#8baabb",
+          "#b6cdda",
+          "#e2f1fa"
+        ]
+      },
+      "coast": {
+        "role": "neutral",
+        "displayName": "Coast",
+        "canonical": "#6f9bb3",
+        "oklch": "oklch(66.6% 0.060 232.7)",
+        "tonalRamp": [
+          "#020d14",
+          "#102834",
+          "#244759",
+          "#3d677e",
+          "#5d89a0",
+          "#85abc0",
+          "#b2cede",
+          "#e0f2fc"
+        ]
+      },
+      "land": {
+        "role": "neutral",
+        "displayName": "Land",
+        "canonical": "#f1efe8",
+        "oklch": "oklch(95.2% 0.010 93.6)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#43423d",
+          "#63615b",
+          "#84827c",
+          "#a7a59f",
+          "#cac9c5",
+          "#efeeec"
+        ]
+      },
+      "data": {
+        "role": "secondary",
+        "displayName": "Data Blue",
+        "canonical": "#2b6cb0",
+        "oklch": "oklch(52.4% 0.126 252.3)",
+        "tonalRamp": [
+          "#000b1d",
+          "#00254a",
+          "#084379",
+          "#2163a6",
+          "#4585cb",
+          "#72a9e7",
+          "#a4cdfc",
+          "#e3f0ff"
+        ]
+      },
+      "vig-green": {
+        "role": "tertiary",
+        "displayName": "Vigilance Green",
+        "canonical": "#3e9b5f",
+        "oklch": "oklch(61.8% 0.127 152.4)",
+        "tonalRamp": [
+          "#010f04",
+          "#042e15",
+          "#025027",
+          "#05753b",
+          "#3a985c",
+          "#6db984",
+          "#a2d9b0",
+          "#d6f9de"
+        ]
+      },
+      "vig-yellow": {
+        "role": "tertiary",
+        "displayName": "Vigilance Yellow",
+        "canonical": "#f2c230",
+        "oklch": "oklch(83.4% 0.158 89.0)",
+        "tonalRamp": [
+          "#100a00",
+          "#2f2301",
+          "#513f09",
+          "#775e12",
+          "#9e7e1b",
+          "#c7a028",
+          "#e3c67b",
+          "#feedc4"
+        ]
+      },
+      "vig-orange": {
+        "role": "tertiary",
+        "displayName": "Vigilance Orange",
+        "canonical": "#e8742a",
+        "oklch": "oklch(68.3% 0.165 48.6)",
+        "tonalRamp": [
+          "#180600",
+          "#3e1902",
+          "#68300b",
+          "#964816",
+          "#c76220",
+          "#eb874f",
+          "#fcb793",
+          "#feeae0"
+        ]
+      },
+      "vig-red": {
+        "role": "tertiary",
+        "displayName": "Vigilance Red",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#1e0101",
+          "#4b0504",
+          "#800304",
+          "#b0221b",
+          "#d84c3f",
+          "#f67b6c",
+          "#ffb3a8",
+          "#ffe9e5"
+        ]
+      },
+      "vig-red-deep": {
+        "role": "tertiary",
+        "displayName": "Deep Red",
+        "canonical": "#931f18",
+        "oklch": "oklch(43.5% 0.153 28.7)",
+        "tonalRamp": [
+          "#1f0000",
+          "#490805",
+          "#791913",
+          "#a73329",
+          "#ce584a",
+          "#ec8375",
+          "#fdb4a9",
+          "#fee9e6"
+        ]
+      },
+      "vigilance-wash": {
+        "role": "tertiary",
+        "displayName": "Vigilance Wash",
+        "canonical": "#fbf3d0",
+        "oklch": "oklch(96.1% 0.046 96.5)",
+        "tonalRamp": [
+          "#0d0b04",
+          "#292514",
+          "#484229",
+          "#696143",
+          "#8a8363",
+          "#aca689",
+          "#cecab4",
+          "#f2efe1"
+        ]
+      },
+      "layer-bronze": {
+        "role": "neutral",
+        "displayName": "Bronze Layer",
+        "canonical": "#9a5b24",
+        "oklch": "oklch(53.3% 0.107 58.1)",
+        "tonalRamp": [
+          "#160700",
+          "#3a1c02",
+          "#62350b",
+          "#8d4f15",
+          "#b2713c",
+          "#d1976a",
+          "#ebbf9e",
+          "#feeadc"
+        ]
+      },
+      "layer-silver": {
+        "role": "neutral",
+        "displayName": "Silver Layer",
+        "canonical": "#6b7a88",
+        "oklch": "oklch(57.2% 0.028 246.5)",
+        "tonalRamp": [
+          "#080c10",
+          "#1e262d",
+          "#38434e",
+          "#556371",
+          "#758493",
+          "#99a7b4",
+          "#c0cbd4",
+          "#e9eff6"
+        ]
+      },
+      "layer-gold": {
+        "role": "neutral",
+        "displayName": "Gold Layer",
+        "canonical": "#b8901b",
+        "oklch": "oklch(67.3% 0.131 87.5)",
+        "tonalRamp": [
+          "#110a00",
+          "#302300",
+          "#523f07",
+          "#785d0f",
+          "#a07d17",
+          "#c3a04b",
+          "#e0c78b",
+          "#fdedc7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One uppercase page title per screen, on a 2px ink rule."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "KPI values and vigilance counts, tabular."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Uppercase section titles with a muted aside."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Masthead navigation and live status, uppercase."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading size and input text."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Tables, alert reasons."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Figure and filter labels, legends, captions (muted)."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Uppercase table column headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "masthead-lift",
+        "value": "0 2px 10px rgba(23,33,43,0.25)",
+        "purpose": "Only under the sticky bulletin bar."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "House easing for every state change (--ease-out-expo)."
+      },
+      {
+        "name": "isoline-reshape",
+        "value": "d 900ms ease-out-expo",
+        "purpose": "Isolines, isobands and the loss front morph when an alert swells a district."
+      },
+      {
+        "name": "gg-alert-ping",
+        "value": "r 6 to 46, 1.6s ease-out-expo",
+        "purpose": "A ring in the alert's vigilance colour spreads from its district on the map. Keyframes are named apart from Tailwind's own ping."
+      },
+      {
+        "name": "alert-land",
+        "value": "600ms ease-out-expo, x -16px to 0, yellow wash rgba(242,194,48,0.35) to 0",
+        "purpose": "A new alert row slides into the feed."
+      },
+      {
+        "name": "figure-roll",
+        "value": "0.9s ease-out-expo",
+        "purpose": "Live counters roll to their new value."
+      },
+      {
+        "name": "live-pulse",
+        "value": "opacity 1 to 0.35, 1.6s ease-in-out infinite",
+        "purpose": "The masthead live dot while not paused."
+      },
+      {
+        "name": "nav-underline",
+        "value": "scaleX 300ms ease-out-expo",
+        "purpose": "Current-page underline in the masthead."
+      },
+      {
+        "name": "state-colors",
+        "value": "200ms",
+        "purpose": "Hover colour and border transitions on buttons, links and rows (150ms on table rows)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 0.01ms",
+        "purpose": "prefers-reduced-motion collapses every animation and transition; Motion runs with reducedMotion=user, and Motion entrances that start hidden or at zero take a zero-duration transition under useReducedMotion(). Feed rows present on first render skip the entrance (initial={false})."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "At and below: 16px gutters; masthead is a logo row plus a sideways-scrolling nav row, role select and simulated-data tag hidden; map and chart lettering doubles in viewBox units; only red-vigilance districts (loss 15 % and up) keep their labels; isoline values and map decor hidden."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Below: nav moves to its own sideways-scrolling row."
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "purpose": "From: main column plus fixed 380-440px side column."
+      },
+      {
+        "name": "container",
+        "value": "1600px",
+        "purpose": "Max content width."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bulletin Bar",
+      "kind": "nav",
+      "refersTo": "bulletin-bar",
+      "description": "Sticky navy masthead: wordmark, uppercase nav with a yellow current-page underline, live dot, clock, pause.",
+      "html": "<header class=\"ds-bar\"><span class=\"ds-bar-mark\">GridGuard</span><nav class=\"ds-bar-nav\"><a href=\"#\" aria-current=\"page\">Bulletin</a><a href=\"#\">Pipeline</a><a href=\"#\">Alertes</a></nav><span class=\"ds-bar-live\"><span class=\"ds-bar-dot\"></span>En direct <b>14:32:08</b></span><button type=\"button\" class=\"ds-bar-pause\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M3 1.5h3v11H3zM8 1.5h3v11H8z\"/></svg>Pause</button></header>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 24px; padding: 0 24px; background: var(--color-ink); color: #fff; box-shadow: 0 2px 10px rgba(23,33,43,0.25); font-family: var(--font-display, 'Barlow Condensed', sans-serif); } .ds-bar-mark { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; } .ds-bar-nav { display: flex; gap: 4px; } .ds-bar-nav a { position: relative; padding: 21px 12px; font-size: 15px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-soft); text-decoration: none; transition: color 200ms; } .ds-bar-nav a::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; background: var(--color-vig-yellow); transform: scaleX(0); transition: transform 300ms cubic-bezier(0.16,1,0.3,1); } .ds-bar-nav a:hover, .ds-bar-nav a[aria-current] { color: #fff; } .ds-bar-nav a[aria-current]::after { transform: scaleX(1); } .ds-bar-nav a:focus-visible, .ds-bar-pause:focus-visible { outline: 2px solid var(--color-data); outline-offset: 2px; } .ds-bar-live { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; } .ds-bar-live b { font-size: 20px; font-variant-numeric: tabular-nums; } .ds-bar-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--color-vig-yellow); animation: ds-pulse 1.6s ease-in-out infinite; } @keyframes ds-pulse { 50% { opacity: 0.35; } } .ds-bar-pause { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid rgba(201,212,222,0.5); border-radius: 4px; background: transparent; color: #fff; font: 600 14px/1 var(--font-sans, Barlow, sans-serif); cursor: pointer; transition: background 200ms; } .ds-bar-pause:hover { background: var(--color-ink-2); }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy, compact, 40px. The main action of a screen.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Planifier la tournée</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--color-ink); color: #fff; font: 600 14px/1 var(--font-sans, Barlow, sans-serif); cursor: pointer; transition: background-color 200ms; } .ds-btn-primary:hover { background: var(--color-ink-2); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-data); outline-offset: 2px; } .ds-btn-primary:disabled { background: #8c99a5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Panel white with an ink hairline, for secondary actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-ghost\">Exporter</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid rgba(23,33,43,0.25); border-radius: 4px; background: var(--color-panel); color: var(--color-ink); font: 600 14px/1 var(--font-sans, Barlow, sans-serif); cursor: pointer; transition: background-color 200ms, border-color 200ms; } .ds-btn-ghost:hover { border-color: rgba(23,33,43,0.6); background: var(--color-band); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--color-data); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Vigilance red, kept for destructive actions such as right-to-erasure.",
+      "html": "<button type=\"button\" class=\"ds-btn-danger\">Effacer le client</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--color-vig-red); color: #fff; font: 600 14px/1 var(--font-sans, Barlow, sans-serif); cursor: pointer; transition: background-color 200ms; } .ds-btn-danger:hover { background: var(--color-vig-red-deep); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-data); outline-offset: 2px; }"
+    },
+    {
+      "name": "Row Action",
+      "kind": "button",
+      "refersTo": "button-row-action",
+      "description": "32px inline action on alert and inspection rows: \"Planifier le contrôle\". Once done it disables into \"Planifié\", ink on the 15% green tint.",
+      "html": "<button type=\"button\" class=\"ds-btn-row\">Planifier le contrôle</button> <button type=\"button\" class=\"ds-btn-row\" disabled>Planifié</button>",
+      "css": ".ds-btn-row { height: 32px; padding: 0 10px; border: 1px solid rgba(23,33,43,0.25); border-radius: 4px; background: transparent; color: var(--color-ink); font: 600 13px/1 var(--font-sans, Barlow, sans-serif); cursor: pointer; transition: background-color 200ms, border-color 200ms; } .ds-btn-row:hover { border-color: var(--color-ink); background: var(--color-band); } .ds-btn-row:focus-visible { outline: 2px solid var(--color-data); outline-offset: 2px; } .ds-btn-row:disabled { border-color: transparent; background: rgba(62,155,95,0.15); color: var(--color-ink); cursor: default; }"
+    },
+    {
+      "name": "Filter Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Labelled 40px field on panel white; label above in muted 13px.",
+      "html": "<label class=\"ds-field\">Client<input type=\"search\" placeholder=\"C-7F3A21\"></label>",
+      "css": ".ds-field { display: inline-flex; flex-direction: column; gap: 6px; font: 500 13px/1.5 var(--font-sans, Barlow, sans-serif); color: var(--color-muted); } .ds-field input { height: 40px; width: 176px; padding: 0 8px; border: 1px solid rgba(23,33,43,0.3); border-radius: 4px; background: var(--color-panel); color: var(--color-ink); font: 400 15px/1.5 var(--font-sans, Barlow, sans-serif); } .ds-field input::placeholder { color: #6b7884; } .ds-field input:focus-visible { outline: 2px solid var(--color-data); outline-offset: 2px; }"
+    },
+    {
+      "name": "Vigilance Chips",
+      "kind": "chip",
+      "refersTo": "vigilance-chip-rouge",
+      "description": "Solid vigilance fills, 2px radius, ink text (white on red). Carry a score or a level.",
+      "html": "<span class=\"ds-vig ds-vig-rouge\">0,94</span> <span class=\"ds-vig ds-vig-orange\">0,86</span> <span class=\"ds-vig ds-vig-jaune\">0,74</span> <span class=\"ds-vig ds-vig-vert\">Vigilance verte</span>",
+      "css": ".ds-vig { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 2px; font: 600 13px/1.5 var(--font-sans, Barlow, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-ink); } .ds-vig-rouge { background: var(--color-vig-red); color: #fff; } .ds-vig-orange { background: var(--color-vig-orange); } .ds-vig-jaune { background: var(--color-vig-yellow); } .ds-vig-vert { background: var(--color-vig-green); }"
+    },
+    {
+      "name": "Status Labels",
+      "kind": "chip",
+      "refersTo": "status-done",
+      "description": "Square outcome labels in table cells: done/planned in ink on the 15% green tint, confirmed fraud in white on red, quality checks as a solid chip plus the exact rate.",
+      "html": "<span class=\"ds-st ds-st-done\">Planifié</span> <span class=\"ds-st ds-st-done\">Conforme</span> <span class=\"ds-st ds-st-fraud\">Fraude confirmée</span> <span class=\"ds-qc\"><span class=\"ds-qc-chip ds-qc-ok\">Réussie</span><b>100 %</b></span> <span class=\"ds-qc\"><span class=\"ds-qc-chip ds-qc-part\">Partielle</span><b>99,8 %</b></span>",
+      "css": ".ds-st { display: inline-block; padding: 2px 6px; font: 600 13px/1.5 var(--font-sans, Barlow, sans-serif); white-space: nowrap; } .ds-st-done { background: rgba(62,155,95,0.15); color: var(--color-ink); } .ds-st-fraud { background: var(--color-vig-red); color: #fff; } .ds-qc { display: inline-flex; align-items: center; gap: 8px; font: 14px/1.5 var(--font-sans, Barlow, sans-serif); color: var(--color-ink); } .ds-qc b { font-weight: 600; font-variant-numeric: tabular-nums; } .ds-qc-chip { padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--color-ink); } .ds-qc-ok { background: var(--color-vig-green); } .ds-qc-part { background: var(--color-vig-orange); }"
+    },
+    {
+      "name": "Figure Strip",
+      "kind": "custom",
+      "refersTo": "figure",
+      "description": "KPIs between 2px ink rules, cells split by hairline rules; condensed tabular figures.",
+      "html": "<div class=\"ds-figs\"><div><span>Pertes estimées, novembre</span><b>1 284 300 <small>DH</small></b></div><div><span>Contrôles réussis</span><b class=\"ds-ok\">31,4 %</b><em>contre 9 % au hasard</em></div></div>",
+      "css": ".ds-figs { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--color-ink); border-bottom: 2px solid var(--color-ink); font-family: var(--font-sans, Barlow, sans-serif); } .ds-figs > div { padding: 12px; } .ds-figs > div + div { border-left: 1px solid var(--color-rule); } .ds-figs span { display: block; font-size: 13px; color: var(--color-muted); } .ds-figs b { display: block; font: 700 28px/1.25 var(--font-display, 'Barlow Condensed', sans-serif); font-variant-numeric: tabular-nums; color: var(--color-ink); } .ds-figs small { font-size: 17px; } .ds-figs .ds-ok { color: var(--color-vig-green); } .ds-figs em { font-style: normal; font-size: 12px; color: var(--color-muted); }"
+    },
+    {
+      "name": "Alert Row",
+      "kind": "custom",
+      "refersTo": "button-row-action",
+      "description": "A ruled feed row: score chip, customer id, district, elapsed time, reason and row action. Lands with a yellow wash; rows present on first render appear without it.",
+      "html": "<ul class=\"ds-feed\"><li><div class=\"ds-feed-head\"><span class=\"ds-feed-chip\">0,93</span><a href=\"#\">C-7F3A21</a><span>Sidi Moumen</span></div><time>il y a 12 s</time><p>Chute de consommation de 64 % sur 41 jours, écart à la médiane du quartier.</p><button type=\"button\">Planifier le contrôle</button></li></ul>",
+      "css": ".ds-feed { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-rule); border-bottom: 1px solid var(--color-rule); font-family: var(--font-sans, Barlow, sans-serif); color: var(--color-ink); } .ds-feed li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 0; animation: ds-land 600ms cubic-bezier(0.16,1,0.3,1); } @keyframes ds-land { from { background: rgba(242,194,48,0.35); transform: translateX(-16px); opacity: 0; } } .ds-feed-head { display: flex; align-items: center; gap: 8px; min-width: 0; } .ds-feed-chip { padding: 0 6px; border-radius: 2px; background: var(--color-vig-red); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-feed-head a { font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; text-decoration-color: var(--color-rule); text-underline-offset: 3px; } .ds-feed-head a:hover { text-decoration-color: var(--color-ink); } .ds-feed-head span:last-child { font-size: 13px; color: var(--color-muted); } .ds-feed time { font-size: 12px; color: var(--color-muted); text-align: right; } .ds-feed p { margin: 0; font-size: 14px; line-height: 1.375; } .ds-feed button { height: 32px; padding: 0 10px; border: 1px solid rgba(23,33,43,0.25); border-radius: 4px; background: transparent; font: 600 13px/1 inherit; cursor: pointer; } .ds-feed button:hover { border-color: var(--color-ink); background: var(--color-band); } .ds-feed button:focus-visible, .ds-feed a:focus-visible { outline: 2px solid var(--color-data); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-feed li { animation: none; } } .ds-feed button:disabled { border-color: transparent; background: rgba(62,155,95,0.15); color: var(--color-ink); cursor: default; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Loss Weather Bulletin",
+    "overview": "**Creative North Star: \"The Loss Weather Bulletin\"**\n\nGridGuard reads network losses the way a forecaster reads the weather. Non-technical losses are a pressure field over Casablanca: live isolines, a front line with barbs, and four vigilance levels. Every screen is an issue of a printed bulletin, with a navy masthead, cool bulletin paper, a title set in condensed capitals and an \"Émis le …\" issue line under it. The map is a schematic chart with sea, land, coast, a compass rose and a scale bar, not a tile-server basemap.\n\nThe density is that of an operations desk on a large screen, and it must survive a video projector. Work areas are separated by rules and bands, not by floating boxes. A heavy 2px ink rule opens each page and each figure strip, 1px pale rules separate rows, and a pale band marks hover, empty and loading states. Motion carries live state and nothing else: isolines reshape when alerts land, pings spread from the alert's district, counters roll, and a live dot pulses in the masthead. A pause control always sits in the masthead, and reduced motion collapses every animation.\n\nThe world rejects both the dark neon control room and the white SaaS card grid. It is light, inked and printed.",
+    "keyCharacteristics": [
+      "Cool paper ground under a navy bulletin masthead with white type.",
+      "Four vigilance hues mean state. Yellow doubles as the \"now\" marker.",
+      "Barlow Condensed capitals for headings, figures and navigation. Barlow for reading. Tabular numerals on every figure.",
+      "Rules and bands as structure. Nearly square corners. One shadow in the whole system.",
+      "A schematic cartographic map with isolines and a loss front as the signature."
+    ],
+    "rules": [
+      {
+        "name": "The State-Only Rule",
+        "body": "Green, orange and red appear only when they mean a vigilance level, a result or a destructive action. Yellow means level one or \"now\". No vigilance hue is decorative, except in the logo mark, which draws three nested isolines in yellow, orange and red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-On-Vigilance Rule",
+        "body": "Text on a vigilance fill is navy ink, except on red, which takes white. Ink on green is 4.7:1, ink on yellow 9.7:1, ink on orange 5.4:1, white on red 6.5:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Large-Green Rule",
+        "body": "Vigilance green sits at 3.1:1 on paper, too light for small text. Green as text is reserved for large figures (28px and up, bold). At small sizes, carry green state as a fill with ink text: the solid fill for a vigilance level or a passed check, the 15% tint for \"done\" and \"planned\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number that can change or be compared (counters, scores, percentages, customer ids, the clock, axis labels) is set with tabular numerals, so live figures never jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Condensed-Is-Bulletin Rule",
+        "body": "Barlow Condensed is for headings, figures, navigation and diagram node titles. Sentences, reasons and table cells are always in Barlow.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "The masthead is the only element with a shadow. Panels, tiles, inputs and buttons stay flat. Focus, selection and hover are shown with border weight, tone and the focus ring.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** open every screen with a condensed uppercase title on a 2px ink rule, and an \"Émis le …\" issue line when the content is live.",
+      "**Do** separate work areas with rules, bands and whitespace (32px between areas, 2px ink rules around figure strips).",
+      "**Do** use vigilance fills with ink text (white on red) for every state chip and count.",
+      "**Do** mark \"done\" and \"planned\" with ink text on the 15% vigilance-green tint.",
+      "**Do** set every changing figure in tabular numerals, and roll live counters to their new value (0.9s, expo-out).",
+      "**Do** label synthetic figures in place (\"valeurs simulées\", \"Données simulées\"), in 12–13px muted text.",
+      "**Do** keep a pause control in the masthead and let reduced motion collapse all animation. An entrance that starts hidden or at zero jumps straight to its end state, so nothing stays invisible.",
+      "**Do** give every interactive element the 2px data-blue focus ring."
+    ],
+    "donts": [
+      "**Don't** wrap sections in floating cards with shadows or large radii. The only shadow is the masthead's.",
+      "**Don't** use green, orange or red for decoration or brand accent. Yellow is allowed only as a vigilance level or the \"now\" marker.",
+      "**Don't** set small text (under 28px) in vigilance green on paper.",
+      "**Don't** use a dark, neon control-room theme or a white SaaS card grid.",
+      "**Don't** set sentences or table cells in Barlow Condensed.",
+      "**Don't** animate anything that does not carry live state."
+    ]
+  }
+}

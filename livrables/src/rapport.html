@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport — GridGuard</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 16mm 17mm; @bottom-right { content: counter(page); } }
+  :root { --accent: #0f7a3d; --ink: #1c2321; --muted: #5b6662; --line: #d5dcd8; --soft: #f1f6f3; --blue: #1d5fa8; --orange: #b4561a; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.2pt; line-height: 1.45; color: var(--ink); margin: 0; }
+  h1 { font-size: 17pt; color: var(--accent); margin: 0 0 8px; break-after: avoid; }
+  h2 { font-size: 13pt; color: var(--accent); margin: 18px 0 6px; border-bottom: 1.5px solid var(--line); padding-bottom: 3px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; break-after: avoid; }
+  p { margin: 0 0 7px; text-align: justify; }
+  ul, ol { margin: 0 0 7px; padding-left: 18px; } li { margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6px 0 10px; }
+  th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  tr { break-inside: avoid; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code, pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; }
+  code { background: var(--soft); padding: 0 3px; border-radius: 2px; }
+  pre { background: #1c2321; color: #e6ede9; padding: 8px 10px; border-radius: 3px; white-space: pre-wrap; margin: 4px 0 10px; break-inside: avoid; }
+  .note { background: var(--soft); border-left: 3px solid var(--accent); padding: 6px 9px; margin: 6px 0 10px; }
+  .page-break { break-before: page; }
+  figure { margin: 8px 0 12px; break-inside: avoid; }
+  figcaption { font-size: 8.6pt; color: var(--muted); margin-top: 3px; text-align: center; }
+  figure img { width: 100%; border: 1px solid var(--line); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
+  .kpis div { border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 6px 8px; }
+  .kpis b { display: block; font-size: 15pt; color: var(--accent); }
+  .kpis span { font-size: 8.4pt; color: var(--muted); }
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .school { text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-size: 9pt; }
+  .cover h1 { font-size: 34pt; margin: 0; }
+  .cover .sub { font-size: 14pt; margin-top: 6px; }
+  .cover .band { height: 6px; background: linear-gradient(90deg, #3E9B5F 0 25%, #F2C230 25% 50%, #E8742A 50% 75%, #B3261E 75%); margin: 18px 0; }
+  .cover table { width: auto; font-size: 10.5pt; }
+  .cover td { border: none; padding: 2px 16px 2px 0; }
+  .toc { columns: 2; column-gap: 24px; font-size: 10pt; }
+  .toc div { break-inside: avoid; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="school">EMSI · 5<sup>e</sup> année cycle ingénieur · filière IA &amp; Data</div>
+    <div class="school">Module Processus Decisionnel BigData</div>
+  </div>
+  <div>
+    <h1>GridGuard</h1>
+    <div class="sub">Plateforme Big Data de détection de la fraude électrique (pertes non techniques) sur un réseau basse tension marocain</div>
+    <div class="band"></div>
+    <p style="font-size:11pt">Rapport technique : architecture Lambda, lakehouse Delta Lake, qualité des données, cube OLAP, apprentissage automatique, orchestration, visualisation et gouvernance RGPD / loi 09-08.</p>
+  </div>
+  <div>
+    <table>
+      <tr><td><b>Réalisé par</b></td><td>Ismail Amrani · Ishak Lamzouri</td></tr>
+      <tr><td><b>Module</b></td><td>Processus Decisionnel BigData</td></tr>
+      <tr><td><b>Date</b></td><td>Novembre 2026</td></tr>
+      <tr><td><b>Dépôt</b></td><td>dépôt Git du projet (code, configuration, livrables)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="page-break">
+  <h1>Résumé</h1>
+  <p>Au Maroc comme ailleurs, une partie de l'électricité injectée dans le réseau basse tension n'est jamais facturée : branchements illicites, compteurs trafiqués, index bloqués. Ces <b>pertes non techniques</b> coûtent des centaines de millions de dirhams par an aux distributeurs (ONEE, régies, délégataires). Les équipes de contrôle ne peuvent pas visiter les dizaines de milliers de compteurs d'une ville : elles ont besoin de savoir <b>où aller en premier</b>.</p>
+  <p><b>GridGuard</b> répond à cette question. La plateforme ingère en continu les relevés des compteurs et les modifications de la base clients, les nettoie et les contrôle, calcule un profil de consommation par client et un <b>score de risque</b> entre 0 et 1, puis présente aux analystes une carte des pertes par quartier, un flux d'alertes en temps réel et une tournée de contrôle priorisée. L'enquêteur saisit le résultat de chaque visite, qui revient dans le modèle au réentraînement suivant.</p>
+  <p>Le projet repose sur le jeu public <b>SGCC</b> (42 372 compteurs, 1 034 jours, 8,6 % de fraudes étiquetées), transposé dans seize quartiers de Casablanca. Il couvre les sept volets du cahier des charges avec une architecture <b>Lambda</b> organisée en <b>médaillon</b> : Kafka et Debezium pour l'ingestion, Delta Lake sur MinIO et Great Expectations pour le stockage et la qualité, un cube Spark SQL, Spark MLlib, Airflow et MLflow, un tableau de bord web et Grafana, et un ensemble de mesures RGPD dont l'effacement complet d'une personne sur toutes les couches.</p>
+  <div class="kpis">
+    <div><b>30,1 M</b><span>relevés validés en Silver</span></div>
+    <div><b>0,80</b><span>AUC ROC du modèle champion (GBT)</span></div>
+    <div><b>76 %</b><span>de fraudeurs parmi les 100 premiers du classement (8,6 % au hasard)</span></div>
+    <div><b>8,8×</b><span>plus de fraudes trouvées à effort de contrôle égal</span></div>
+  </div>
+
+  <h2>Sommaire</h2>
+  <div class="toc">
+    <div>1. Contexte et problématique</div>
+    <div>2. Données</div>
+    <div>3. Architecture d'ensemble</div>
+    <div>4. Ingestion : Kafka, Debezium, simulateur</div>
+    <div>5. Stockage et qualité : Delta Lake, Great Expectations</div>
+    <div>6. Modélisation analytique : le cube des pertes</div>
+    <div>7. Apprentissage automatique avec Spark MLlib</div>
+    <div>8. Couche speed et couche de service</div>
+    <div>9. Orchestration et MLOps : Airflow, MLflow</div>
+    <div>10. Visualisation : tableau de bord et Grafana</div>
+    <div>11. Gouvernance et conformité RGPD / loi 09-08</div>
+    <div>12. Résultats et démonstration</div>
+    <div>13. Limites et perspectives</div>
+    <div>14. Répartition du travail</div>
+    <div>Annexe : mise en route et arborescence</div>
+  </div>
+</section>
+
+<section>
+  <h2>1. Contexte et problématique</h2>
+  <p>Les pertes d'un réseau de distribution se divisent en deux familles. Les <b>pertes techniques</b> viennent de la physique (effet Joule dans les câbles et les transformateurs) et représentent typiquement 5 à 7 % de l'énergie injectée en basse tension. Les <b>pertes non techniques</b> sont l'énergie consommée mais non facturée : fraude, erreurs de relevé, compteurs défectueux. Dans plusieurs quartiers périphériques des grandes villes, l'écart entre l'énergie injectée par les postes et l'énergie facturée dépasse 15 %.</p>
+  <p>La lutte contre la fraude reste largement manuelle : des campagnes de contrôle par secteur, souvent déclenchées par une réclamation ou un relevé visiblement anormal. Le taux de réussite d'un contrôle choisi au hasard est faible (environ 9 % dans SGCC). Chaque visite inutile mobilise une équipe et un véhicule.</p>
+  <h3>Question décisionnelle</h3>
+  <p><i>« Avec une capacité de N visites cette semaine, quels compteurs contrôler pour trouver le plus de fraudes, et quels quartiers surveiller en priorité ? »</i></p>
+  <p>Il s'agit d'un problème de <b>classement</b> plutôt que de classification : l'indicateur qui compte pour l'exploitant est la <b>précision des k premiers</b> (part de fraudes confirmées parmi les k clients les mieux classés), et non l'exactitude globale, trompeuse sur une classe rare.</p>
+  <h3>Utilisateurs</h3>
+  <table>
+    <tr><th style="width:24%">Rôle</th><th>Besoin</th></tr>
+    <tr><td>Analyste anti-fraude</td><td>Voir où sont les pertes, suivre les alertes, préparer la tournée. Ne voit pas l'identité des clients.</td></tr>
+    <tr><td>Enquêteur terrain</td><td>Lire le dossier d'un client (courbe, raisons du score, adresse), saisir le résultat de la visite.</td></tr>
+    <tr><td>Data engineer</td><td>Superviser le pipeline (débit, qualité, durées), relancer un traitement.</td></tr>
+    <tr><td>Responsable RGPD</td><td>Contrôler les accès, exécuter les demandes d'effacement, tenir le registre.</td></tr>
+  </table>
+
+  <h2>2. Données</h2>
+  <h3>2.1 Jeu SGCC</h3>
+  <p>Le jeu de la <i>State Grid Corporation of China</i> est la référence publique pour la détection de fraude électrique : <b>42 372 compteurs</b>, consommation journalière en kWh sur <b>1 034 jours</b> (janvier 2014 à octobre 2016), et une étiquette de fraude issue de contrôles réels (<b>3 615 fraudeurs, 8,6 %</b>). Le fichier fait 175 Mo au format large (une colonne par jour), soit environ 43,8 millions de cellules dont 30,1 millions de relevés non vides : le jeu est <b>incomplet</b> (compteurs installés en cours de période, relevés perdus) et contient des <b>valeurs aberrantes</b> (jusqu'à plusieurs milliers de kWh par jour).</p>
+  <h3>2.2 Transposition marocaine (données synthétiques)</h3>
+  <ul>
+    <li><b>Calendrier</b> : les dates sont décalées pour que le dernier jour de SGCC tombe le 20 novembre 2026. Les 60 derniers jours sont retenus : le simulateur les rejoue en flux.</li>
+    <li><b>Base clients PostgreSQL</b> : chaque numéro de contrat SGCC reçoit un client fictif (prénom, nom, adresse), un compteur, un tarif (social, résidentiel, professionnel selon sa consommation moyenne) et l'un des <b>16 quartiers de Casablanca</b>. Les fraudeurs sont placés avec un poids plus fort dans l'est de la ville, pour donner à la carte une géographie crédible. L'étiquette de fraude n'est <b>pas</b> dans la base opérationnelle : l'exploitant ne sait pas qui fraude.</li>
+    <li><b>Compteurs de tête (énergie injectée)</b> : SGCC ne contient que l'énergie facturée. Pour mesurer des pertes, nous simulons l'énergie injectée par quartier, tarif et jour : consommation réelle (pour un fraudeur, la part cachée, de 15 à 45 %, est rajoutée), plus 5,5 % de pertes techniques. Les jours sans relevé valide ne comptent d'aucun côté du bilan.</li>
+  </ul>
+  <div class="note">Tout ce qui est affiché est soit issu de SGCC (consommations, étiquettes), soit explicitement synthétique (identités, quartiers, compteurs de tête). Les métriques du modèle sont mesurées sur un jeu de test tenu à l'écart.</div>
+</section>
+
+<section>
+  <h2>3. Architecture d'ensemble</h2>
+  <p>GridGuard suit une <b>architecture Lambda</b>. La <b>couche batch</b> recalcule chaque nuit toutes les vues à partir des données maîtres immuables (Bronze), ce qui corrige toute approximation. La <b>couche speed</b> traite les événements dès leur arrivée et produit des vues temps réel. La <b>couche de service</b> fusionne les deux : pour chaque client, le score le plus récent l'emporte. Les données sont organisées en <b>médaillon</b> : Bronze (brut, en ajout seul), Silver (nettoyé, validé, pseudonymisé), Gold (agrégats, features, scores).</p>
+  <figure>
+    <svg viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6662"/></marker></defs>
+      <g fill="#fff" stroke="#1c2321" stroke-width="1.3">
+        <rect x="10" y="40" width="150" height="54" rx="4"/><rect x="10" y="130" width="150" height="54" rx="4"/><rect x="10" y="300" width="150" height="54" rx="4"/>
+        <rect x="215" y="85" width="120" height="54" rx="4" fill="#fdf3e7"/>
+        <rect x="390" y="40" width="190" height="100" rx="4" fill="#eaf2fb"/>
+        <rect x="390" y="230" width="190" height="150" rx="4" fill="#f1f6f3"/>
+        <rect x="640" y="40" width="210" height="60" rx="4"/><rect x="640" y="130" width="210" height="60" rx="4"/><rect x="640" y="220" width="210" height="60" rx="4"/><rect x="640" y="310" width="210" height="70" rx="4"/>
+      </g>
+      <g font-weight="600" fill="#1c2321">
+        <text x="20" y="62">Compteurs (simulateur)</text><text x="20" y="152">PostgreSQL clients</text><text x="20" y="322">SGCC (zone landing)</text>
+        <text x="228" y="108">Apache Kafka</text><text x="400" y="62">Couche speed</text><text x="400" y="252">Couche batch (Airflow)</text>
+        <text x="650" y="62">Couche de service</text><text x="650" y="152">Tableau de bord</text><text x="650" y="242">Supervision</text><text x="650" y="332">MLOps</text>
+      </g>
+      <g fill="#5b6662" font-size="11">
+        <text x="20" y="80">relevés journaliers + feeders</text><text x="20" y="170">Debezium CDC (WAL)</text><text x="20" y="340">CSV 175 Mo, MinIO</text>
+        <text x="228" y="126">5 topics</text>
+        <text x="400" y="80">Spark Structured Streaming</text><text x="400" y="96">Bronze (append) · MERGE CDC</text><text x="400" y="112">scoring temps réel</text><text x="400" y="128">gold.speed_scores · alertes</text>
+        <text x="400" y="270">Spark : Bronze → GE → Silver</text><text x="400" y="286">features (bibliothèque partagée)</text><text x="400" y="302">MLlib GBT / RF / LR</text><text x="400" y="318">scoring → gold.risk_scores</text><text x="400" y="334">CUBE Spark SQL → gold.loss_cube</text><text x="400" y="350">Delta Lake sur MinIO (S3)</text><text x="400" y="366">VACUUM RGPD</text>
+        <text x="650" y="80">FastAPI · delta-rs · SSE · RBAC</text><text x="650" y="94">batch ⊕ speed</text>
+        <text x="650" y="170">Next.js · 6 écrans</text><text x="650" y="260">Prometheus · Grafana</text>
+        <text x="650" y="350">MLflow : suivi, registre</text><text x="650" y="366">alias « champion »</text>
+      </g>
+      <g stroke="#5b6662" stroke-width="1.4" fill="none" marker-end="url(#a)">
+        <path d="M160 67 L215 100"/><path d="M160 157 L215 125"/><path d="M335 105 L390 95"/><path d="M160 327 L390 320"/>
+        <path d="M485 140 L485 230"/><path d="M580 90 L640 72"/><path d="M580 300 L640 82"/><path d="M745 100 L745 130"/><path d="M745 100 L745 220" stroke-dasharray="4 3"/><path d="M580 350 L640 345"/><path d="M640 330 L580 140" stroke-dasharray="4 3"/>
+      </g>
+    </svg>
+    <figcaption>Figure 1. Architecture Lambda de GridGuard. Trait plein : données ; pointillés : métriques et chargement du modèle champion.</figcaption>
+  </figure>
+  <h3>Choix technologiques</h3>
+  <table>
+    <tr><th style="width:22%">Besoin</th><th style="width:26%">Choix</th><th>Justification</th></tr>
+    <tr><td>Transport des événements</td><td>Apache Kafka 3.8 (KRaft)</td><td>Journal durable et rejouable ; découple producteurs et consommateurs ; mode KRaft sans ZooKeeper, plus léger.</td></tr>
+    <tr><td>Capture de la base clients</td><td>Debezium 2.7 (Kafka Connect)</td><td>CDC par lecture du WAL PostgreSQL (<code>pgoutput</code>) : aucune modification de l'application, chaque insertion, mise à jour ou suppression devient un événement.</td></tr>
+    <tr><td>Stockage</td><td>Delta Lake 3.2 sur MinIO</td><td>Transactions ACID sur un stockage objet, MERGE, DELETE, historique (time travel) et VACUUM, indispensables pour le CDC et l'effacement RGPD.</td></tr>
+    <tr><td>Qualité</td><td>Great Expectations 1.3</td><td>Attentes déclaratives exécutées sur le DataFrame Spark ; résultats historisés et affichés.</td></tr>
+    <tr><td>Traitement</td><td>Spark 3.5 (batch, streaming, SQL, MLlib)</td><td>Un seul moteur pour les deux couches Lambda, le cube et l'apprentissage.</td></tr>
+    <tr><td>Orchestration</td><td>Airflow 2.10 (DockerOperator)</td><td>Chaque tâche lance un conteneur Spark isolé ; reprises, planification, historique.</td></tr>
+    <tr><td>MLOps</td><td>MLflow 2.17</td><td>Suivi des expériences, registre de modèles, alias <code>champion</code> chargé par le batch et le streaming.</td></tr>
+    <tr><td>Service</td><td>FastAPI + delta-rs</td><td>Lecture des tables Delta sans Spark, en quelques centaines de millisecondes ; flux SSE pour les alertes.</td></tr>
+    <tr><td>Visualisation</td><td>Next.js 16 (dashboard métier), Grafana 11</td><td>Le dashboard métier tient lieu d'« équivalent Superset » ; Grafana supervise le pipeline.</td></tr>
+    <tr><td>IA générative locale</td><td>Ollama (Llama 3.2 3B)</td><td>Rédige une note de visite en français, sur la machine, sans données personnelles.</td></tr>
+  </table>
+  <p>L'ensemble tient dans <b>un seul fichier <code>docker-compose.yml</code></b> (16 services) et fonctionne avec 8 Go de RAM : Kafka et Kafka Connect ont des tas Java bornés, Spark tourne en mode local dans chaque conteneur, et un <b>pool Airflow à une place</b> garantit qu'un seul job Spark batch s'exécute à la fois.</p>
+</section>
+
+<section>
+  <h2>4. Ingestion : Kafka, Debezium, simulateur</h2>
+  <h3>4.1 Trois voies d'entrée</h3>
+  <table>
+    <tr><th style="width:18%">Voie</th><th style="width:30%">Source</th><th>Traitement</th></tr>
+    <tr><td>Batch</td><td>SGCC, déposé dans la zone <i>landing</i> de MinIO</td><td><code>jobs/ingest_sgcc.py</code> : lecture du CSV large, <code>unpivot</code> vers un format long (une ligne par compteur et par jour), décalage des dates, écriture de <code>bronze.meter_readings</code> partitionnée par mois, des étiquettes historiques et des compteurs de tête.</td></tr>
+    <tr><td>Flux</td><td>Simulateur de compteurs → topics <code>meter-readings</code> et <code>feeder-readings</code></td><td>Rejoue les 60 jours retenus (un jour simulé toutes les 8 s, environ 5 000 messages par seconde), puis continue au-delà du jeu : chaque jour reprend le même jour de semaine un an plus tôt avec du bruit, et certains clients déclenchent de nouvelles fraudes (zéros, chute, consommation plate).</td></tr>
+    <tr><td>CDC</td><td>PostgreSQL → Debezium → <code>pg.public.customers</code>, <code>pg.public.inspections</code></td><td>Snapshot initial des 42 372 clients, puis chaque modification en temps réel : contrôle planifié, résultat saisi par l'enquêteur, suppression RGPD.</td></tr>
+  </table>
+  <h3>4.2 Debezium</h3>
+  <p>Le connecteur PostgreSQL lit le journal de transactions (<code>wal_level=logical</code>, plugin <code>pgoutput</code>) via un slot de réplication. Les tables ont <code>REPLICA IDENTITY FULL</code> : un événement de suppression transporte la ligne complète, ce qui permet au lac de savoir quoi effacer. Chaque message contient l'état <code>before</code>, l'état <code>after</code> et l'opération (<code>r</code> snapshot, <code>c</code> création, <code>u</code> mise à jour, <code>d</code> suppression).</p>
+  <pre>{"before": null, "after": {"customer_id": "C-881BD8", "meter_id": "CPT-725F7ACD04", "district_id": "sidi-moumen",
+ "tariff": "Professionnel", ...}, "op": "r", "ts_ms": 1795370512000}</pre>
+  <p>La couche speed applique ces événements par <code>MERGE</code> Delta : la ligne la plus récente par clé met à jour, insère ou supprime <code>silver.customers</code> (sans donnée nominative) et <code>silver.identities</code> (la seule table contenant noms et adresses).</p>
+
+  <h2>5. Stockage et qualité : Delta Lake et Great Expectations</h2>
+  <h3>5.1 Les tables du médaillon</h3>
+  <table>
+    <tr><th>Couche</th><th>Table</th><th class="num">Lignes</th><th>Rôle</th></tr>
+    <tr><td rowspan="4">Bronze</td><td><code>meter_readings</code></td><td class="num">30,1 M</td><td>relevés bruts (batch et flux), partitionnés par mois</td></tr>
+    <tr><td><code>feeder_readings</code></td><td class="num">≈ 47 000</td><td>énergie injectée par quartier, tarif et jour</td></tr>
+    <tr><td><code>cdc_events</code></td><td class="num">42 372 +</td><td>événements Debezium bruts</td></tr>
+    <tr><td><code>sgcc_labels</code></td><td class="num">42 372</td><td>résultats historiques de contrôle</td></tr>
+    <tr><td rowspan="5">Silver</td><td><code>readings</code></td><td class="num">30,1 M</td><td>relevés validés, dédoublonnés, clé pseudonymisée <code>customer_hash</code></td></tr>
+    <tr><td><code>quarantine</code></td><td class="num">19 143</td><td>lignes rejetées avec leur motif</td></tr>
+    <tr><td><code>customers</code> / <code>identities</code></td><td class="num">42 372</td><td>état courant (CDC) ; identités isolées</td></tr>
+    <tr><td><code>inspections</code>, <code>labels</code></td><td class="num">—</td><td>retours terrain et étiquettes</td></tr>
+    <tr><td><code>feeder_daily</code></td><td class="num">≈ 47 000</td><td>bilan énergétique journalier</td></tr>
+    <tr><td rowspan="5">Gold</td><td><code>features</code></td><td class="num">42 372</td><td>27 features par client + fenêtre de 365 jours</td></tr>
+    <tr><td><code>risk_scores</code></td><td class="num">42 372</td><td>score batch, raisons, anomalie, série de 180 jours</td></tr>
+    <tr><td><code>speed_scores</code>, <code>alerts</code></td><td class="num">—</td><td>vues temps réel</td></tr>
+    <tr><td><code>loss_cube</code></td><td class="num">≈ 1 000</td><td>cube des pertes</td></tr>
+    <tr><td><code>network_daily</code></td><td class="num">≈ 1 000</td><td>bilan injecté / facturé du réseau</td></tr>
+  </table>
+  <p>Bronze est en <b>ajout seul</b> : c'est la donnée maître dont la couche batch recalcule tout. Silver est <b>recalculé intégralement</b> chaque nuit, ce qui rend le pipeline idempotent.</p>
+  <h3>5.2 La porte qualité</h3>
+  <p><code>jobs/silver.py</code> exécute deux suites Great Expectations, sur la table clients et sur le lot de relevés, avant toute écriture en Silver :</p>
+  <table>
+    <tr><th>Attente</th><th>Colonne</th><th>Gravité</th><th>Résultat (dernier lot)</th></tr>
+    <tr><td><code>expect_column_values_to_not_be_null</code></td><td>meter_id, reading_date</td><td>bloquante</td><td>100 %</td></tr>
+    <tr><td><code>expect_column_values_to_be_between</code></td><td>kwh entre 0 et 500</td><td>bloquante</td><td>99,94 % — 19 143 lignes en quarantaine</td></tr>
+    <tr><td><code>expect_compound_columns_to_be_unique</code></td><td>meter_id, reading_date</td><td>alerte</td><td>100 % sur l'historique ; doublons mesurés puis dédoublonnés quand le flux rejoue des jours</td></tr>
+    <tr><td><code>expect_column_values_to_not_be_null</code></td><td>customer_hash (compteur connu)</td><td>alerte</td><td>100 %</td></tr>
+    <tr><td><code>expect_column_mean_to_be_between</code></td><td>kwh moyen entre 3 et 25</td><td>alerte</td><td>réussie</td></tr>
+    <tr><td><code>expect_column_values_to_match_regex</code></td><td>customer_id <code>^C-[0-9A-F]{6}$</code></td><td>bloquante</td><td>100 %</td></tr>
+    <tr><td><code>expect_column_values_to_be_unique</code></td><td>customer_hash</td><td>bloquante</td><td>100 %</td></tr>
+    <tr><td><code>expect_column_values_to_be_in_set</code></td><td>tariff</td><td>alerte</td><td>100 %</td></tr>
+    <tr><td><code>expect_table_row_count_to_be_between</code></td><td>nombre de clients</td><td>alerte</td><td>réussie</td></tr>
+  </table>
+  <p>L'unicité (compteur, jour) est volontairement une <b>alerte</b> : Kafka livre <i>au moins une fois</i>, et un producteur redémarré peut renvoyer des jours. Les doublons sont donc normaux en Bronze. L'attente les compte (6,4 millions lors d'un test où nous avons redémarré le simulateur plusieurs fois), puis Silver garde la dernière valeur reçue, ce qui le rend unique par construction. La première version classait cette règle en bloquante : elle a arrêté le pipeline, ce qui a mis en évidence ce point de conception.</p>
+  <p>Politique : une ligne qui viole une règle bloquante part en <b>quarantaine</b> avec son motif au lieu de bloquer le flux ; si plus de 5 % d'un lot échoue à une règle bloquante, le job s'arrête et le DAG passe en échec. Chaque résultat est historisé dans PostgreSQL (<code>dq_results</code>) et affiché dans l'écran Gouvernance et dans Grafana.</p>
+</section>
+
+<section>
+  <h2>6. Modélisation analytique : le cube des pertes</h2>
+  <p>Le cube répond à la question « où et quand perd-on de l'énergie ? ». Il croise trois dimensions (<b>quartier</b>, <b>mois</b>, <b>tarif</b>) et quatre mesures (énergie injectée, facturée, perdue, montant perdu en dirhams), avec tous les sous-totaux calculés par <code>GROUP BY CUBE</code> :</p>
+  <pre>SELECT district_id, date_format(reading_date, 'yyyy-MM') AS month, tariff,
+       SUM(injected_kwh) / 1000                                          AS injected_mwh,
+       (SUM(injected_kwh) - SUM(billed_kwh)) / SUM(injected_kwh) * 100   AS loss_pct,
+       (SUM(injected_kwh) - SUM(billed_kwh)) * 1.18                      AS lost_dh,
+       grouping_id(district_id, date_format(reading_date, 'yyyy-MM'), tariff) AS grouping_level
+FROM daily
+GROUP BY CUBE (district_id, date_format(reading_date, 'yyyy-MM'), tariff)</pre>
+  <p><code>grouping_level</code> distingue les niveaux d'agrégation (0 = grain le plus fin, 7 = total général) : l'API lit le niveau 1 pour la carte (quartier × mois), le niveau 5 pour le total mensuel du réseau, et le niveau 0 pour l'écran Exploration, qui génère et affiche la requête <code>ROLLUP</code> correspondant aux choix de l'utilisateur.</p>
+  <table>
+    <tr><th>Quartier</th><th class="num">Pertes (historique)</th><th>Quartier</th><th class="num">Pertes (historique)</th></tr>
+    <tr><td>Hay Mohammadi</td><td class="num">19,6 %</td><td>Hay Hassani</td><td class="num">12,6 %</td></tr>
+    <tr><td>Sidi Moumen</td><td class="num">19,6 %</td><td>Oulfa</td><td class="num">11,4 %</td></tr>
+    <tr><td>Ben M'Sick</td><td class="num">16,4 %</td><td>Aïn Chock</td><td class="num">11,3 %</td></tr>
+    <tr><td>Sidi Bernoussi</td><td class="num">15,5 %</td><td>Mers Sultan</td><td class="num">10,2 %</td></tr>
+    <tr><td>Sbata</td><td class="num">15,5 %</td><td>Sidi Belyout</td><td class="num">9,6 %</td></tr>
+    <tr><td>Moulay Rachid</td><td class="num">15,3 %</td><td>Anfa</td><td class="num">8,5 %</td></tr>
+    <tr><td>Aïn Sebaâ</td><td class="num">14,0 %</td><td>Bourgogne</td><td class="num">8,4 %</td></tr>
+    <tr><td>Al Fida</td><td class="num">13,4 %</td><td>Maârif</td><td class="num">7,3 %</td></tr>
+  </table>
+  <p>Ces taux comprennent les 5,5 % de pertes techniques. L'écart entre l'est populaire et le centre-ouest reproduit la géographie choisie pour les fraudeurs ; il est mesuré, et non saisi : il sort du bilan injecté moins facturé calculé par Spark.</p>
+
+  <h2>7. Apprentissage automatique avec Spark MLlib</h2>
+  <h3>7.1 Une bibliothèque de features partagée</h3>
+  <p>Le module <code>gridguard/features.py</code> est le cœur commun des deux couches Lambda. Il prend une matrice (un client par ligne, un jour par colonne, NaN si le relevé manque) et renvoie les features. Le batch l'appelle dans Spark (<code>applyInPandas</code>, par paquets de clients), le streaming l'appelle sur la fenêtre gardée en mémoire : <b>la logique métier n'est écrite qu'une fois</b>.</p>
+  <table>
+    <tr><th style="width:23%">Famille</th><th>Features</th></tr>
+    <tr><td>Court terme (365 jours, batch et speed)</td><td>moyenne ; chute sur 30 jours par rapport aux 90 précédents ; baisse sur un an ; jours à zéro sur 30 jours ; plus longue série de zéros ; coefficient de variation (30 et 365 jours) ; part de jours « plats » ; part de relevés manquants ; pente sur 60 jours ; mois le plus bas / plus haut ; pic / moyenne ; écart à la médiane du quartier.</td></tr>
+    <tr><td>Profil long (tout l'historique, batch seulement)</td><td>part de manquants et de zéros depuis le début du contrat ; moyenne, écart type, quantiles 10, 50 et 90 ; premier relevé ; variabilité hebdomadaire et mensuelle ; semaine et mois minimaux ; nombre de chutes brutales ; évolution annuelle.</td></tr>
+  </table>
+  <p>Le profil long est coûteux et évolue lentement : la couche batch le calcule chaque nuit dans <code>gold.features</code>, et la couche speed le réutilise tel quel en recalculant seulement le court terme. C'est le partage des rôles classique de l'architecture Lambda. Sur un premier essai, ces features d'historique ont fait passer l'AUC de 0,72 à 0,80.</p>
+  <p>La fonction <code>anomalies()</code> localise en plus, dans les 180 derniers jours, le segment le plus suspect : <b>compteur muet</b> (aucun relevé pendant au moins 30 jours), <b>série de zéros</b>, <b>consommation plate</b>, <b>rupture</b> brutale ou <b>chute</b> progressive. Le dossier client dessine ce segment à sa durée exacte.</p>
+  <h3>7.2 Entraînement et comparaison</h3>
+  <p><code>jobs/train.py</code> entraîne trois pipelines MLlib (<code>VectorAssembler</code> puis classifieur) sur 80 % des clients et les évalue sur les 20 % restants. Le déséquilibre des classes (8,6 % de fraudes) est compensé par une colonne de poids. Les étiquettes sont celles de SGCC, <b>remplacées par chaque résultat saisi par un enquêteur</b> (table <code>silver.inspections</code>, arrivée par CDC) : c'est la boucle de rétroaction.</p>
+  <table>
+    <tr><th>Modèle</th><th class="num">AUC ROC</th><th class="num">AUC PR</th><th class="num">Précision top 100</th><th class="num">Précision top 1 000</th></tr>
+    <tr><td><b>GBT</b> (80 arbres, profondeur 5) — champion</td><td class="num"><b>0,800</b></td><td class="num"><b>0,383</b></td><td class="num"><b>76 %</b></td><td class="num"><b>33,6 %</b></td></tr>
+    <tr><td>Random Forest (120 arbres, profondeur 10)</td><td class="num">0,779</td><td class="num">0,329</td><td class="num">67 %</td><td class="num">31,1 %</td></tr>
+    <tr><td>Régression logistique (standardisée)</td><td class="num">0,730</td><td class="num">0,267</td><td class="num">55 %</td><td class="num">25,8 %</td></tr>
+    <tr><td>Contrôle au hasard</td><td class="num">0,500</td><td class="num">0,086</td><td class="num">8,6 %</td><td class="num">8,6 %</td></tr>
+  </table>
+  <p>Le critère de sélection est l'<b>AUC PR</b>, adaptée à une classe rare. Le GBT trouve <b>76 fraudeurs sur ses 100 premiers clients</b>, contre 8 à 9 au hasard : à capacité de contrôle égale, une équipe trouve <b>8,8 fois plus de fraudes</b>. Les métriques, les hyperparamètres, l'importance des features et le modèle sérialisé sont enregistrés dans MLflow ; le meilleur devient la version courante de <code>gridguard-fraud</code> sous l'alias <code>champion</code>.</p>
+  <h3>7.3 Expliquer un score</h3>
+  <p>Chaque score est accompagné de ses trois raisons principales, en français : la contribution d'une feature est le produit de son importance dans le modèle par le caractère anormal de sa valeur, ramené à l'échelle du score. Exemple réel : <i>« 61 chutes brutales d'un jour à l'autre (+0,38) ; 50 % de jours à zéro depuis le début du contrat (+0,34) ; mois le plus bas de l'historique à 12 % du plus haut (+0,27) »</i>. L'interface rappelle que ces raisons <b>expliquent un score et ne prouvent rien</b> : seul le contrôle sur place tranche.</p>
+</section>
+
+<section>
+  <h2>8. Couche speed et couche de service</h2>
+  <h3>8.1 Spark Structured Streaming</h3>
+  <p><code>jobs/streaming.py</code> est une seule requête de streaming abonnée à quatre topics, avec un déclenchement toutes les 3 secondes et un point de reprise (<i>checkpoint</i>) dans MinIO. Pour chaque micro-lot :</p>
+  <ol>
+    <li>les événements CDC sont écrits dans <code>bronze.cdc_events</code> puis appliqués par <code>MERGE</code> à Silver ;</li>
+    <li>les relevés et les compteurs de tête sont ajoutés à Bronze ;</li>
+    <li>le driver met à jour une matrice en mémoire (42 372 clients × 372 jours, 60 Mo en <code>float32</code>), initialisée à partir de la fenêtre stockée par le batch dans <code>gold.features</code> ;</li>
+    <li>dès qu'un jour simulé est complet, il calcule les features avec la bibliothèque partagée, applique le modèle champion chargé depuis MLflow (rechargé automatiquement quand une nouvelle version est promue) et compare chaque score au précédent ;</li>
+    <li>les scores qui ont bougé vont dans <code>gold.speed_scores</code> ; un client qui franchit le seuil de 0,7, ou dont le compteur reste à zéro depuis 7 jours, déclenche une <b>alerte</b> publiée dans le topic <code>fraud-alerts</code> et dans <code>gold.alerts</code>.</li>
+  </ol>
+  <p>Le recalcul batch nocturne supprime de <code>gold.speed_scores</code> les lignes que la vue batch couvre désormais : la vue temps réel ne sert qu'entre deux recalculs, comme le prévoit le modèle Lambda.</p>
+  <h3>8.2 API FastAPI</h3>
+  <p>L'API lit les tables Gold avec <b>delta-rs</b> (sans JVM) et les garde en mémoire, en les rechargeant seulement quand la version Delta change. Elle fusionne vue batch et vue speed, suit le topic d'alertes et les pousse au navigateur en <b>Server-Sent Events</b>. Elle porte les règles d'accès par rôle, écrit les contrôles et les demandes RGPD dans PostgreSQL (d'où Debezium les ramène au lac), déclenche les DAG Airflow et expose ses métriques à Prometheus.</p>
+  <table>
+    <tr><th style="width:38%">Point d'accès</th><th>Rôle</th></tr>
+    <tr><td><code>GET /api/snapshot</code></td><td>quartiers, 1 800 clients les plus à risque, cube, qualité, catalogue, modèle (≈ 0,6 s)</td></tr>
+    <tr><td><code>GET /api/stream</code></td><td>flux SSE : historique, nouvelles alertes, compteurs toutes les 2 s</td></tr>
+    <tr><td><code>GET /api/customers/{id}</code></td><td>dossier : série, profil attendu, raisons ; identité selon le rôle</td></tr>
+    <tr><td><code>POST /api/inspections/{id}/plan|result</code></td><td>planifier un contrôle, saisir son résultat (Enquêteur)</td></tr>
+    <tr><td><code>POST /api/rgpd/erase/{id}</code></td><td>effacement (Responsable RGPD), suivi par <code>GET /api/rgpd/requests</code></td></tr>
+    <tr><td><code>POST /api/batch/run</code>, <code>GET /api/batch/status</code></td><td>déclencher et suivre le DAG <code>gridguard_daily</code></td></tr>
+    <tr><td><code>GET /api/customers/{id}/brief</code></td><td>note de visite rédigée par Ollama</td></tr>
+    <tr><td><code>GET /metrics</code></td><td>métriques Prometheus</td></tr>
+  </table>
+
+  <h2>9. Orchestration et MLOps : Airflow et MLflow</h2>
+  <table>
+    <tr><th style="width:24%">DAG</th><th style="width:16%">Planification</th><th>Tâches</th></tr>
+    <tr><td><code>gridguard_bootstrap</code></td><td>manuel</td><td>ingest_sgcc → silver_quality_gate → gold_features → ml_train → gold_score → gold_loss_cube</td></tr>
+    <tr><td><code>gridguard_daily</code></td><td>chaque nuit, 02:00</td><td>pause_speed_layer → silver_quality_gate → (gold_features → gold_score → lake_maintenance) et gold_loss_cube → resume_speed_layer</td></tr>
+    <tr><td><code>gridguard_retrain</code></td><td>dimanche, 03:00</td><td>pause_speed_layer → gold_features → ml_train → gold_score → resume_speed_layer</td></tr>
+    <tr><td><code>gridguard_rgpd_erase</code></td><td>déclenché par l'API</td><td>erase_everywhere, paramétré par la demande (delta-rs, sans JVM : il tourne pendant que toute la pile est active)</td></tr>
+  </table>
+  <p>Chaque tâche est un <code>DockerOperator</code> qui lance l'image <code>gridguard-spark</code> sur le réseau de la pile ; un échec est retenté une fois. Le pool <code>spark</code> (une place) sérialise les jobs pour tenir dans la mémoire disponible. Nos tests de charge ont montré qu'un recalcul complet et la couche speed ne tiennent pas ensemble dans 8 Go : le moteur Docker finit par ne plus résoudre les noms des conteneurs. Les DAG batch commencent donc par <code>pause_speed_layer</code>, qui arrête le simulateur et le streaming, et finissent par <code>resume_speed_layer</code> (règle <code>all_done</code> : la reprise a lieu même en cas d'échec). Kafka garde les messages en attente et le streaming repart de son checkpoint : aucune donnée n'est perdue. Côté MLOps, chaque entraînement crée trois runs MLflow ; le registre garde toutes les versions, et la promotion consiste à déplacer l'alias <code>champion</code>, que le scoring batch et le streaming résolvent à chaque chargement : <b>aucun redéploiement n'est nécessaire</b>.</p>
+  <table>
+    <tr><th>Étape (données complètes)</th><th class="num">Durée mesurée</th></tr>
+    <tr><td>Ingestion SGCC → Bronze (30,1 M lignes)</td><td class="num">8 min 50 s</td></tr>
+    <tr><td>Silver et 10 attentes Great Expectations</td><td class="num">8 min 50 s</td></tr>
+    <tr><td>Features sur tout l'historique (42 372 clients)</td><td class="num">≈ 3 min</td></tr>
+    <tr><td>Entraînement et comparaison de 3 modèles</td><td class="num">≈ 4 min</td></tr>
+    <tr><td>Scoring et explications</td><td class="num">≈ 1 min</td></tr>
+    <tr><td>Cube et bilan réseau</td><td class="num">≈ 1 min 40 s</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>10. Visualisation : tableau de bord et Grafana</h2>
+  <p>Le tableau de bord métier (Next.js, TypeScript, Tailwind, d3, motion) suit une direction visuelle unique : le <b>« bulletin météo des pertes »</b>. Les pertes sont lues comme une carte de vigilance (vert, jaune, orange, rouge), avec des isolignes, un front de pertes et des alertes qui apparaissent comme des impacts. Six écrans :</p>
+  <table>
+    <tr><th style="width:18%">Écran</th><th>Contenu</th></tr>
+    <tr><td>Bulletin</td><td>carte des pertes du mois par quartier (Voronoï et isolignes calculées sur le cube), phrase de synthèse, indicateurs, alertes en direct, bilan injecté / facturé du réseau.</td></tr>
+    <tr><td>Pipeline</td><td>schéma animé du flux, compteurs Bronze / Silver / quarantaine en direct, DAG Airflow suivi tâche par tâche, bouton de recalcul batch.</td></tr>
+    <tr><td>Alertes</td><td>flux filtrable par quartier et par niveau, pause, planification en un clic.</td></tr>
+    <tr><td>Contrôles</td><td>tournée priorisée sous contrainte de capacité, fraudes attendues contre hasard, et dossier client (courbe de 180 jours, profil attendu, anomalie à sa durée exacte, raisons du score, identité selon le rôle, note de visite, décision).</td></tr>
+    <tr><td>Exploration</td><td>cube interactif (mesure, lignes, filtre de tarif, tri) et requête Spark SQL générée.</td></tr>
+    <tr><td>Gouvernance</td><td>résultats Great Expectations, catalogue et lignage, matrice des droits, effacement suivi étape par étape.</td></tr>
+  </table>
+  <figure><img src="img/bulletin.png" alt="Écran Bulletin"><figcaption>Figure 2. Bulletin : carte de vigilance des pertes du mois (cube Gold), indicateurs et alertes en direct.</figcaption></figure>
+  <figure><img src="img/dossier.png" alt="Dossier client"><figcaption>Figure 3. Dossier client en rôle Enquêteur : série réelle de 180 jours, profil attendu, anomalie à sa durée exacte, raisons du score, identité, note de visite et décision.</figcaption></figure>
+  <figure><img src="img/pipeline.png" alt="Écran Pipeline"><figcaption>Figure 4. Pipeline : volumes Bronze, Silver et quarantaine en direct, schéma Lambda animé.</figcaption></figure>
+  <figure><img src="img/exploration.png" alt="Écran Exploration"><figcaption>Figure 5. Exploration du cube : taux de pertes par quartier et par mois, sur les 12 derniers mois complets.</figcaption></figure>
+  <figure><img src="img/gouvernance.png" alt="Écran Gouvernance"><figcaption>Figure 6. Gouvernance : résultats Great Expectations du dernier lot, catalogue et lignage.</figcaption></figure>
+  <p>Si l'API ne répond pas, l'interface bascule sur un jeu de démonstration et l'indique (« Données simulées ») ; quand l'API répond, le badge affiche « Pipeline en direct ».</p>
+  <figure><img src="img/grafana.png" alt="Grafana"><figcaption>Figure 7. Grafana : débit Kafka, volumétrie du lakehouse par couche, qualité, modèle champion, pertes par quartier, fraîcheur des scores.</figcaption></figure>
+  <p><b>Grafana</b> (tableau provisionné automatiquement) supervise le pipeline à partir de Prometheus : relevés reçus par seconde, débit par topic Kafka (kafka-exporter), volumétrie par couche du lakehouse, clients à risque, alertes de la dernière heure, taux de réussite de la qualité, métriques du modèle champion, taux de pertes par quartier et fraîcheur des scores.</p>
+
+  <h2>11. Gouvernance et conformité RGPD / loi 09-08</h2>
+  <p>Les relevés de consommation révèlent des habitudes de vie : ce sont des données personnelles. Le projet applique le RGPD et la loi marocaine 09-08 (contrôlée par la CNDP).</p>
+  <table>
+    <tr><th style="width:26%">Principe</th><th>Mise en œuvre</th></tr>
+    <tr><td>Minimisation et pseudonymisation</td><td>Sous Bronze, un client n'est connu que par <code>customer_hash</code> = SHA-256(sel ‖ identifiant), tronqué. Les noms et adresses n'existent que dans <code>silver.identities</code>. Le modèle ne voit aucune donnée nominative.</td></tr>
+    <tr><td>Contrôle d'accès par rôle</td><td>Matrice appliquée par l'API : l'Analyste voit les scores mais pas l'identité ; seul l'Enquêteur saisit un résultat ; seul le Responsable RGPD efface.</td></tr>
+    <tr><td>Droit à l'effacement</td><td>Suppression dans PostgreSQL (propagée par Debezium), puis DAG <code>gridguard_rgpd_erase</code> : <code>DELETE</code> dans les 14 tables Bronze, Silver et Gold (avec delta-rs, mois par mois et avec reprise sur conflit, car la couche speed écrit en même temps), puis <code>VACUUM … RETAIN 0 HOURS</code> pour que le <i>time travel</i> Delta ne puisse plus restituer les données. Chaque étape est horodatée dans le registre <code>rgpd_requests</code> et suivie en direct à l'écran.</td></tr>
+    <tr><td>Limitation de conservation</td><td>Durée documentée par table dans le catalogue ; rétention Kafka de 12 heures ; les messages bruts expirent seuls.</td></tr>
+    <tr><td>Transparence des décisions</td><td>Chaque score affiche ses raisons ; l'humain décide (article 22 du RGPD : pas de décision fondée uniquement sur un traitement automatisé).</td></tr>
+    <tr><td>Traçabilité</td><td>Catalogue construit à partir du journal Delta (version, volume, schéma, date de mise à jour), lignage de chaque table, classement des colonnes en donnée personnelle directe ou indirecte.</td></tr>
+    <tr><td>IA générative</td><td>La note de visite est rédigée par un modèle local (Ollama) : rien ne quitte la machine, et le prompt ne contient ni nom ni adresse.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>12. Résultats et démonstration</h2>
+  <h3>12.1 Ce qui fonctionne de bout en bout</h3>
+  <ul>
+    <li>Une ligne modifiée dans PostgreSQL apparaît en Silver en quelques secondes (Debezium, Kafka, MERGE Delta).</li>
+    <li>30,1 millions de relevés passent la porte qualité ; 19 143 valeurs aberrantes réelles de SGCC sont mises en quarantaine.</li>
+    <li>Le modèle champion classe 42 372 clients ; 76 % des 100 premiers sont des fraudeurs.</li>
+    <li>Le simulateur rejoue 60 jours, puis invente la suite ; la couche speed rescore la population chaque jour simulé et publie les alertes, qui apparaissent sur la carte en quelques secondes.</li>
+    <li>Le résultat d'un contrôle saisi dans l'interface rejoint le lac par CDC et l'entraînement suivant.</li>
+    <li>Un effacement RGPD supprime une personne de toutes les couches et purge l'historique Delta.</li>
+  </ul>
+  <h3>12.2 Scénario de démonstration (10 minutes)</h3>
+  <ol>
+    <li><b>Bulletin</b> : la carte du mois, le front de pertes à l'est, les alertes qui arrivent.</li>
+    <li><b>Pipeline</b> : les compteurs qui défilent ; lancement du recalcul batch, suivi du DAG Airflow ; ouverture d'Airflow et de MLflow (trois runs, alias <code>champion</code>).</li>
+    <li><b>Contrôles</b> : tournée de 50 visites, fraudes attendues contre hasard ; ouverture d'un dossier : courbe, anomalie, raisons ; passage en rôle Enquêteur, l'identité apparaît ; note de visite rédigée par Ollama ; saisie « fraude confirmée ».</li>
+    <li><b>Exploration</b> : le cube par tarif, la requête Spark SQL générée.</li>
+    <li><b>Gouvernance</b> : qualité, lignage d'une table, rôle Responsable RGPD, effacement suivi étape par étape ; le dossier du client n'existe plus.</li>
+    <li><b>Grafana</b> : débit, volumétrie, qualité, modèle.</li>
+  </ol>
+
+  <h2>13. Limites et perspectives</h2>
+  <ul>
+    <li><b>Données</b> : SGCC n'est pas marocain ; l'énergie injectée et les identités sont simulées. Sur des données réelles d'un distributeur, le même pipeline s'appliquerait sans changement de code, seule la source changeant.</li>
+    <li><b>Étiquettes</b> : la part de relevés manquants est très prédictive dans SGCC ; sur le terrain, elle traduirait aussi des pannes de communication. Un modèle de production séparerait « compteur muet » (maintenance) et fraude.</li>
+    <li><b>Échelle</b> : Spark tourne en mode local dans des conteneurs ; en production, il passerait sur un cluster (Kubernetes ou YARN) sans modifier les jobs. Le streaming garde sa fenêtre dans le driver ; au-delà de quelques centaines de milliers de compteurs, on passerait à un état géré par Spark (<code>applyInPandasWithState</code>).</li>
+    <li><b>Modèle</b> : des approches profondes sur la série brute (CNN « wide and deep ») atteignent des AUC supérieures sur SGCC ; elles pourraient compléter le GBT dans le registre MLflow.</li>
+    <li><b>Gouvernance</b> : le catalogue est construit à partir des métadonnées Delta ; OpenMetadata, prévu au départ, a été écarté faute de mémoire (il demande Elasticsearch et MySQL, soit plus de 4 Go à lui seul). L'authentification par rôle est simulée par un en-tête ; une version réelle s'appuierait sur un SSO.</li>
+  </ul>
+
+  <h2>14. Répartition du travail</h2>
+  <table>
+    <tr><th style="width:22%">Membre</th><th>Contributions principales</th></tr>
+    <tr><td><b>Ismail Amrani</b></td><td>Infrastructure Docker Compose ; base clients et simulateur ; Kafka et Debezium ; ingestion Bronze ; porte qualité Great Expectations et Silver ; couche speed (streaming, CDC) ; DAG Airflow ; Prometheus et Grafana.</td></tr>
+    <tr><td><b>Ishak Lamzouri</b></td><td>Analyse de SGCC ; bibliothèque de features ; cube Spark SQL ; entraînement et comparaison MLlib ; MLflow ; scoring batch et temps réel ; explications des scores.</td></tr>
+    <tr><td><b>En commun</b></td><td>Architecture ; API FastAPI ; tableau de bord ; gouvernance et RGPD (pseudonymisation, droits, effacement) ; intégration d'Ollama ; rapport, présentation et démonstration.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Annexe A. Mise en route</h2>
+  <pre>docker compose build
+docker compose up -d postgres kafka connect minio minio-init
+docker compose up seed                      # base clients + connecteur Debezium
+docker compose up -d spark-streaming        # couche speed (construit silver.customers)
+docker compose up -d mlflow airflow         # puis déclencher gridguard_bootstrap dans Airflow
+docker compose up -d api prometheus grafana kafka-exporter frontend
+docker compose --profile live up -d simulator</pre>
+  <table>
+    <tr><th>Interface</th><th>Adresse</th></tr>
+    <tr><td>Tableau de bord</td><td>http://localhost:3000</td></tr>
+    <tr><td>API (documentation OpenAPI)</td><td>http://localhost:8000/docs</td></tr>
+    <tr><td>Airflow</td><td>http://localhost:8081 (admin / admin)</td></tr>
+    <tr><td>MLflow</td><td>http://localhost:5000</td></tr>
+    <tr><td>Grafana</td><td>http://localhost:3001 (admin / admin)</td></tr>
+    <tr><td>Console MinIO</td><td>http://localhost:9001</td></tr>
+  </table>
+  <h2>Annexe B. Arborescence du dépôt</h2>
+  <pre>docker-compose.yml        16 services
+gridguard/                bibliothèque partagée : config, geo, features, lake
+jobs/                     ingest_sgcc, silver, features, train, score, cube, streaming, erase
+simulator/                seed (base clients, connecteur), replay (compteurs)
+api/                      main (FastAPI), store (vues de service), catalog
+airflow/dags/             gridguard.py (4 DAG)
+infra/                    postgres/init.sql, connect, prometheus, grafana
+spark/, services/         images Docker
+frontend/                 tableau de bord Next.js
+livrables/                fiches, rapport, présentation, fiche de contribution</pre>
+  <h2>Annexe C. Références</h2>
+  <ul>
+    <li>Zheng Z. et al., <i>Wide and Deep Convolutional Neural Networks for Electricity-Theft Detection to Secure Smart Grids</i>, IEEE Transactions on Industrial Informatics, 2018 (jeu SGCC).</li>
+    <li>Marz N., Warren J., <i>Big Data: Principles and best practices of scalable realtime data systems</i>, Manning, 2015 (architecture Lambda).</li>
+    <li>Documentation officielle : Apache Spark 3.5, Delta Lake 3.2, Debezium 2.7, Great Expectations 1.x, Apache Airflow 2.10, MLflow 2.17.</li>
+    <li>Règlement (UE) 2016/679 (RGPD) ; loi marocaine n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.</li>
+  </ul>
+</section>
+
+</body>
+</html>

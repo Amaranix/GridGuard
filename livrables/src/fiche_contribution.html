@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche de contribution — GridGuard</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  :root { --accent: #0f7a3d; --ink: #1c2321; --muted: #5b6662; --line: #d5dcd8; --soft: #f1f6f3; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 9.6pt; line-height: 1.4; color: var(--ink); margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--accent); padding-bottom: 6px; margin-bottom: 10px; }
+  .school { font-size: 8pt; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  h1 { font-size: 16pt; margin: 2px 0 0; } h1 span { color: var(--accent); }
+  .meta { text-align: right; font-size: 8.5pt; color: var(--muted); }
+  h2 { font-size: 11pt; color: var(--accent); margin: 12px 0 5px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.9pt; }
+  th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  td.c { text-align: center; width: 9%; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; }
+  .sign div { border-top: 1px solid var(--ink); padding-top: 4px; height: 60px; font-size: 9pt; }
+  p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div><div class="school">EMSI · Module Processus Decisionnel BigData</div><h1>Fiche de contribution — <span>GridGuard</span></h1></div>
+  <div class="meta">5<sup>e</sup> année cycle ingénieur, IA / Data<br>Novembre 2026</div>
+</header>
+<p><b>Équipe :</b> Ismail Amrani (IA) et Ishak Lamzouri (IL). Le cahier des charges prévoit un trinôme ; le binôme a été validé avec un périmètre complet. Les pourcentages indiquent la part de chaque membre dans le volet.</p>
+
+<h2>Répartition par volet du cahier des charges</h2>
+<table>
+  <tr><th>Volet</th><th>Livrables techniques</th><th class="c">IA</th><th class="c">IL</th></tr>
+  <tr><td>1. Ingestion</td><td>Docker Compose, Kafka (KRaft), Debezium / Kafka Connect, base clients PostgreSQL, simulateur de compteurs</td><td class="c">80 %</td><td class="c">20 %</td></tr>
+  <tr><td>2. Stockage et qualité</td><td>Médaillon Delta Lake sur MinIO, ingestion Bronze, suites Great Expectations, quarantaine, pseudonymisation</td><td class="c">75 %</td><td class="c">25 %</td></tr>
+  <tr><td>3. Cube Spark SQL</td><td><code>GROUP BY CUBE</code> quartier × mois × tarif, bilan réseau, écran Exploration</td><td class="c">30 %</td><td class="c">70 %</td></tr>
+  <tr><td>4. Spark MLlib</td><td>Bibliothèque de features partagée, GBT / RF / LR, évaluation (AUC, précision top k), explications, scoring</td><td class="c">20 %</td><td class="c">80 %</td></tr>
+  <tr><td>5. Airflow et MLflow</td><td>4 DAG (DockerOperator, pool), suivi des expériences, registre et alias champion</td><td class="c">60 %</td><td class="c">40 %</td></tr>
+  <tr><td>6. Visualisation</td><td>Tableau de bord Next.js (6 écrans), API FastAPI (SSE), Prometheus et Grafana</td><td class="c">50 %</td><td class="c">50 %</td></tr>
+  <tr><td>7. Gouvernance et RGPD</td><td>Droits par rôle, catalogue et lignage, effacement (DELETE + VACUUM), registre, note de visite par IA locale</td><td class="c">50 %</td><td class="c">50 %</td></tr>
+  <tr><td>Architecture Lambda</td><td>Couche speed (Structured Streaming, CDC, scoring temps réel), couche de service, réconciliation batch / speed</td><td class="c">55 %</td><td class="c">45 %</td></tr>
+  <tr><td>Livrables</td><td>Fiches, rapport, présentation, démonstration, dépôt Git</td><td class="c">50 %</td><td class="c">50 %</td></tr>
+</table>
+
+<h2>Contribution globale</h2>
+<table>
+  <tr><th>Membre</th><th>Rôle principal</th><th class="c">Part</th></tr>
+  <tr><td><b>Ismail Amrani</b></td><td>Data engineering : infrastructure, ingestion, lakehouse, qualité, streaming, orchestration, supervision</td><td class="c">50 %</td></tr>
+  <tr><td><b>Ishak Lamzouri</b></td><td>Analytics et ML : exploration de SGCC, features, cube, modèles, MLflow, scoring, explications</td><td class="c">50 %</td></tr>
+</table>
+
+<h2>Organisation</h2>
+<p>Travail en itérations hebdomadaires avec un jalon démontrable par semaine (voir la fiche de planification) ; revue croisée du code de chaque volet ; intégration commune pour l'API, l'interface, la gouvernance et la démonstration.</p>
+
+<div class="sign">
+  <div>Ismail Amrani — signature</div>
+  <div>Ishak Lamzouri — signature</div>
+</div>
+</body>
+</html>

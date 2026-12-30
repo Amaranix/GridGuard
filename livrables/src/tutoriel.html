@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tutoriel GridGuard</title>
+<style>
+  @page {
+    size: A4; margin: 14mm 15mm 16mm 15mm;
+    @bottom-left { content: "Tutoriel GridGuard · données de consommation SGCC réelles, identités fictives"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #6b7672; }
+    @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #6b7672; }
+  }
+  :root { --accent: #0f7a3d; --ink: #17212b; --muted: #5b6662; --line: #d5dcd8; --soft: #f1f6f3; --warn: #fff6dc; --red: #b3261e; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: var(--ink); margin: 0; }
+  h1 { font-size: 22pt; margin: 0; letter-spacing: -.01em; }
+  h1 span { color: var(--accent); }
+  .sub { font-size: 11.5pt; color: var(--muted); margin: 2px 0 4px; }
+  .who { font-size: 9pt; color: var(--muted); border-bottom: 2.5px solid var(--accent); padding-bottom: 6px; margin-bottom: 12px; }
+  h2 { font-size: 15pt; color: var(--accent); margin: 0 0 6px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10px 0 4px; break-after: avoid; }
+  section.page { break-before: page; }
+  p { margin: 0 0 6px; }
+  ol, ul { margin: 0 0 6px; padding-left: 20px; }
+  li { margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4px 0 8px; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code, .k { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #eef1ef; padding: 0 3px; border-radius: 2px; }
+  pre { font-family: Consolas, monospace; font-size: 9pt; background: var(--ink); color: #e6edf3; padding: 6px 9px; margin: 4px 0 8px; white-space: pre-wrap; border-radius: 3px; }
+  b.ui { font-weight: 600; background: #e8ece9; padding: 0 3px; border-radius: 2px; }
+  figure { margin: 6px 0 10px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 100mm; border: 1px solid var(--line); }
+  figure.small img { max-height: 62mm; }
+  figcaption { font-size: 8.5pt; color: var(--muted); font-style: italic; margin-top: 2px; }
+  .box { background: var(--soft); border-left: 3px solid var(--accent); padding: 5px 9px; margin: 6px 0 8px; break-inside: avoid; }
+  .warn { background: var(--warn); border-left: 3px solid #c58a00; padding: 5px 9px; margin: 6px 0 8px; break-inside: avoid; }
+  .gold { background: var(--ink); color: #fff; padding: 7px 11px; margin: 8px 0; border-radius: 3px; }
+  .check { list-style: none; padding-left: 0; margin: 6px 0 4px; break-inside: avoid; }
+  .check li::before { content: "☐ "; font-size: 11pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+</style>
+</head>
+<body>
+
+<h1>Tutoriel <span>GridGuard</span></h1>
+<p class="sub">Tester toute l'application, de A à Z, sans être spécialiste du réseau électrique</p>
+<p class="who">Projet Processus Décisionnel BigData · EMSI Centre · 5IIR AI/DATA, groupe G3 · AMRANI Ismail, LAMZOURI Ishak</p>
+
+<h2>0. Avant de commencer</h2>
+<h3>GridGuard en une phrase</h3>
+<p>Une partie de l'électricité envoyée dans un quartier n'est jamais payée : compteurs trafiqués, branchements illégaux. On parle de <b>pertes non techniques</b>. Les enquêteurs ne peuvent contrôler qu'une petite partie des clients chaque semaine. GridGuard suit en direct la consommation de 42 000 compteurs. Un modèle d'apprentissage automatique donne un <b>score de risque</b> à chaque client et l'application propose <b>qui contrôler en priorité</b>.</p>
+<div class="gold"><b>Règle d'or :</b> le modèle classe, l'enquêteur décide. Un score n'est jamais une preuve de fraude ; seul le contrôle sur le terrain tranche.</div>
+
+<h3>Le petit lexique</h3>
+<table>
+  <tr><th style="width:26%">Mot</th><th>Ce que ça veut dire, simplement</th></tr>
+  <tr><td>Pertes</td><td>Énergie injectée dans le quartier moins énergie facturée, en % de l'énergie injectée.</td></tr>
+  <tr><td>Score de risque</td><td>Nombre entre 0 et 1 donné par le modèle : plus il est haut, plus le profil de consommation ressemble à celui d'un fraudeur.</td></tr>
+  <tr><td>Vigilance</td><td>Code couleur repris de la météo. Quartiers : vert sous 8 % de pertes, jaune 8 à 12 %, orange 12 à 15 %, rouge 15 % et plus. Clients : jaune dès 0,70, orange dès 0,80, rouge dès 0,90.</td></tr>
+  <tr><td>Alerte</td><td>Client dont le score vient de franchir le seuil, calculé au fil de l'eau sur les relevés qui arrivent.</td></tr>
+  <tr><td>Couche speed / batch</td><td>Architecture Lambda. La couche speed (Spark Streaming) traite les relevés en continu ; la couche batch (Spark, orchestré par Airflow) recalcule tout l'historique chaque nuit.</td></tr>
+  <tr><td>Bronze, Silver, Gold</td><td>Les trois étages du lac de données : brut, nettoyé et contrôlé, prêt pour la décision.</td></tr>
+  <tr><td>CDC</td><td>Capture des changements : chaque modification de la base clients (PostgreSQL) est transmise au lac par Debezium et Kafka.</td></tr>
+  <tr><td>Rôle</td><td>Analyste, Enquêteur, Data engineer, Responsable RGPD : chacun voit et peut faire des choses différentes.</td></tr>
+  <tr><td>Droit à l'effacement</td><td>RGPD et loi marocaine 09-08 : un client peut demander que ses données soient supprimées partout.</td></tr>
+</table>
+
+<h3>Démarrer l'application</h3>
+<ol>
+  <li>Lancer <b>Docker Desktop</b> et attendre qu'il soit prêt. Lancer aussi <b>Ollama</b> (facultatif, il sert à la section 6).</li>
+  <li>Dans un terminal, à la racine du projet : <code>docker compose --profile live up -d</code></li>
+  <li><b>Attendre environ 3 minutes</b> : au démarrage, la couche speed recharge l'état des 42 000 clients avant d'envoyer ses premières alertes.</li>
+  <li>Ouvrir <b>http://localhost:3000</b> dans le navigateur, sur un écran d'ordinateur (le choix du rôle est masqué sur téléphone).</li>
+</ol>
+<p>En haut à droite, le badge doit indiquer <b class="ui">Pipeline en direct</b>. S'il indique « Données simulées », l'API ne répond pas encore : attendre une minute et recharger la page (F5).</p>
+<div class="box"><b>Les données.</b> Les consommations sont <b>réelles</b> : jeu public SGCC (State Grid Corporation of China), 42 372 clients sur près de 3 ans, dont 8,6 % de fraudeurs connus. Les noms, adresses et quartiers de Casablanca sont <b>fictifs</b>. Le simulateur rejoue les relevés comme des compteurs intelligents, en accéléré : <b>un jour simulé toutes les 20 secondes</b>. C'est pourquoi les dates affichées avancent vite et peuvent être en 2027.</div>
+<ul class="check">
+  <li>Docker lancé, page http://localhost:3000 ouverte, badge « Pipeline en direct »</li>
+</ul>
+
+<section class="page">
+<h2>1. Le Bulletin des pertes (écran d'accueil)</h2>
+<p>L'accueil se lit comme un bulletin météo : où sont les pertes, à quel niveau, et ce qui se passe en ce moment.</p>
+<figure><img src="img/tuto/bulletin.png"><figcaption>Le Bulletin : carte des pertes, vigilance, indicateurs et alertes en direct</figcaption></figure>
+<ul>
+  <li><b>Pertes par quartier</b> (carte) : chaque quartier est coloré selon son taux de pertes du mois, calculé par le cube Spark SQL. Le trait rouge à triangles est le <b>front de pertes</b>, autour des quartiers à 16 % et plus. Quand une alerte arrive, un point clignote sur le quartier concerné.</li>
+  <li><b>Vigilance</b> (à droite) : le nombre de quartiers à chaque niveau, et la liste des quartiers en rouge.</li>
+  <li><b>Indicateurs</b> : pertes estimées en dirhams sur le mois, clients à risque élevé (score de 0,70 ou plus), taux de contrôles réussis (comparé à 9 % au hasard) et nombre d'alertes de la dernière heure.</li>
+  <li><b>Alertes en direct</b> : elles arrivent par paquets, environ 12 à chaque jour simulé, donc toutes les 20 secondes.</li>
+  <li><b>Énergie injectée et facturée</b> : l'écart entre les deux courbes, ce sont les pertes du réseau.</li>
+</ul>
+<p><b>À tester :</b> survolez un nom de quartier rouge dans <b class="ui">Vigilance</b> : il s'allume sur la carte. Survolez une ligne du tableau <b class="ui">À contrôler en priorité</b> (en bas de page) : son quartier s'allume aussi.</p>
+<p>Le bouton <b class="ui">Pause</b> en haut à droite fige l'affichage, pratique pour commenter un écran. Il n'arrête pas le pipeline : <b class="ui">Reprendre</b> relance l'affichage.</p>
+<ul class="check">
+  <li>J'ai repéré les quartiers en rouge et le front de pertes</li>
+  <li>J'ai vu arriver un paquet d'alertes</li>
+  <li>J'ai survolé un quartier et une ligne du tableau des priorités</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>2. Le pipeline en direct</h2>
+<p>Cliquer sur <b class="ui">Pipeline</b> dans le menu. Cet écran montre le chemin des données, du compteur jusqu'au tableau de bord.</p>
+<figure><img src="img/tuto/pipeline.png"><figcaption>Compteurs du pipeline et schéma animé : chaque point est un lot de relevés</figcaption></figure>
+<ul>
+  <li><b>Les compteurs du haut</b> : événements par seconde arrivant dans Kafka, lignes en Bronze et en Silver, lignes en quarantaine (rejetées par le contrôle qualité), scores en Gold, heure du dernier recalcul batch.</li>
+  <li><b>Le schéma</b> : compteurs et base clients → Kafka → Spark Streaming → Bronze → contrôle qualité Great Expectations → Silver → Gold → application.</li>
+  <li><b>Le DAG Airflow</b> en bas : les tâches du recalcul de nuit et leur état (vert = réussie).</li>
+</ul>
+<figure class="small"><img src="img/tuto/pipeline_dag.png"><figcaption>Les tâches du DAG gridguard_daily</figcaption></figure>
+<div class="warn"><b>Ne cliquez pas tout de suite sur « Lancer le recalcul batch ».</b> Il dure environ 40 minutes et met la couche temps réel en pause pendant ce temps : les alertes s'arrêtent. Il est décrit à la section 11, à faire en dernier.</div>
+<ul class="check">
+  <li>Les compteurs Bronze et Silver augmentent</li>
+  <li>Je sais lire le schéma, de Kafka jusqu'à Gold</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>3. Les alertes temps réel</h2>
+<p>Cliquer sur <b class="ui">Alertes</b>. La liste garde les 60 dernières alertes : heure, score, client, quartier, tarif et motif principal.</p>
+<figure><img src="img/tuto/alertes.png"><figcaption>La liste des alertes, avec les filtres en haut</figcaption></figure>
+<h3>Filtrer</h3>
+<ol>
+  <li>Cliquer sur <b class="ui">Orange</b> puis <b class="ui">Jaune</b> pour les désactiver : il ne reste que les alertes rouges (score de 0,90 ou plus). Le compteur « alertes affichées » à droite diminue.</li>
+  <li>Choisir un quartier dans la liste <b class="ui">Quartier</b>.</li>
+  <li>Taper le début d'un identifiant client (par exemple <code>C-</code> suivi de 2 caractères lus dans la liste) dans <b class="ui">Client</b>.</li>
+  <li>Si plus rien ne s'affiche, le bouton <b class="ui">Réinitialiser les filtres</b> remet tout.</li>
+</ol>
+<figure class="small"><img src="img/tuto/alertes_filtre.png"><figcaption>Seules les alertes rouges restent affichées</figcaption></figure>
+<p><b>À tester :</b> sur une ligne, cliquer sur <b class="ui">Planifier le contrôle</b> : le bouton devient « Planifié » et le contrôle est enregistré dans la base PostgreSQL.</p>
+<div class="box"><b>Bon à savoir.</b> Les clients verts (score sous 0,70) ne déclenchent jamais d'alerte : un score aussi bas ne justifie pas un déplacement.</div>
+<ul class="check">
+  <li>J'ai filtré par niveau, par quartier et par client</li>
+  <li>J'ai planifié un contrôle depuis une alerte</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>4. Préparer la tournée de contrôles</h2>
+<p>Cliquer sur <b class="ui">Contrôles</b>. C'est l'écran du chef d'équipe : combien de contrôles peut-on faire cette semaine, et chez qui ?</p>
+<figure><img src="img/tuto/controles.png"><figcaption>La tournée prioritaire pour 20 contrôles et le rendement attendu</figcaption></figure>
+<ol>
+  <li>Dans <b class="ui">Contrôles possibles cette semaine</b>, remplacer 50 par <b>20</b>. La liste garde les 20 clients au score le plus haut.</li>
+  <li>À droite, <b class="ui">Rendement attendu</b> compare les fraudes que l'on peut espérer trouver avec GridGuard et au hasard (9 % de fraudeurs). Le modèle multiplie les fraudes trouvées à effort égal : c'est l'argument principal du projet.</li>
+  <li>Survoler une ligne : la mini-carte <b class="ui">Où va la tournée</b> montre le quartier du client.</li>
+  <li>Choisir un quartier dans <b class="ui">Quartier</b> pour une tournée locale, puis revenir à « Tous les quartiers ».</li>
+  <li>Cliquer sur <b class="ui">Planifier</b> sur une ligne, ou sur le bouton du haut <b class="ui">Planifier les N contrôles de la tournée</b> pour tout planifier d'un coup.</li>
+</ol>
+<div class="box"><b>D'où vient l'estimation ?</b> Le modèle (Spark MLlib, gradient boosting) a été évalué sur des clients qu'il n'avait jamais vus : parmi ses 100 clients les mieux classés, 76 % étaient vraiment des fraudeurs, contre 8,6 % au hasard.</div>
+<ul class="check">
+  <li>J'ai changé la capacité et vu le rendement attendu changer</li>
+  <li>J'ai filtré par quartier</li>
+  <li>J'ai planifié au moins un contrôle</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>5. Le dossier d'un client</h2>
+<p>Dans la tournée, cliquer sur l'identifiant du <b>client n° 1</b> (par exemple <code>C-1A2B3C</code>). Vous êtes encore dans le rôle <b>Analyste</b>, le rôle par défaut.</p>
+<figure><img src="img/tuto/dossier_analyste.png"><figcaption>Le dossier vu par un analyste : identité masquée</figcaption></figure>
+<ul>
+  <li><b>En haut</b> : le quartier, le tarif, l'origine du score (temps réel ou recalcul batch) et le score lui-même dans sa couleur de vigilance.</li>
+  <li><b>Consommation</b> : les 180 derniers jours du compteur (relevés réels SGCC), comparés au profil attendu. Une chute brutale ou de longues périodes à zéro sont typiques d'un compteur trafiqué.</li>
+  <li><b>Pourquoi ce client est signalé</b> : la contribution de chaque indicateur au score (chute de consommation, jours à zéro, écart avec le quartier…). Ces raisons expliquent le score, elles ne prouvent rien.</li>
+  <li><b>Identité</b> : masquée (●●●●●●). Un analyste travaille sur des données pseudonymisées : il ne voit ni le nom ni l'adresse.</li>
+</ul>
+<ul class="check">
+  <li>J'ai lu la courbe de consommation et les raisons du score</li>
+  <li>L'identité est masquée pour l'analyste</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>6. Changer de rôle : l'enquêteur</h2>
+<p>Dans la barre du haut, la liste <b class="ui">Rôle</b> permet de jouer chaque profil. Choisir <b>Enquêteur</b> sans quitter le dossier.</p>
+<div class="two">
+<figure><img src="img/tuto/dossier_enqueteur.png"><figcaption>Vu par l'enquêteur : identité, note de visite, décision</figcaption></figure>
+<div>
+<ol>
+  <li><b>Identité</b> : le nom, l'adresse et le numéro de compteur apparaissent. L'enquêteur en a besoin pour se rendre chez le client.</li>
+  <li><b>Note de visite</b> : cliquer sur <b class="ui">Rédiger la note pour l'enquêteur</b>. Un modèle de langage <b>local</b> (Ollama, llama3.2) écrit en quelques secondes trois phrases qui résument ce qu'il faut vérifier sur place. Il ne reçoit ni le nom ni l'adresse du client. Si Ollama n'est pas lancé, un message d'erreur s'affiche à la place : le reste de l'application fonctionne normalement.</li>
+  <li><b>Décision</b> : cliquer sur <b class="ui">Planifier le contrôle</b> (si ce n'est pas déjà fait), puis, « après la visite », saisir le résultat : <b class="ui">Fraude confirmée</b> ou <b class="ui">Conforme</b>.</li>
+</ol>
+</div>
+</div>
+<figure class="small"><img src="img/tuto/dossier_resultat.png"><figcaption>Le résultat est enregistré et rejoindra le prochain réentraînement</figcaption></figure>
+<h3>Ce qui se passe ensuite (la boucle d'apprentissage)</h3>
+<p>Le résultat est écrit dans PostgreSQL. Debezium capte ce changement et l'envoie dans Kafka ; la couche speed le range dans le lac (table <code>silver.inspections</code>) en quelques secondes. Au prochain réentraînement (DAG <code>gridguard_retrain</code>), ce contrôle devient un exemple de plus pour le modèle.</p>
+<p><b>À tester aussi :</b> repasser en <b>Analyste</b> : les boutons de résultat sont grisés (« Seul le rôle Enquêteur peut saisir un résultat »). Le refus est fait par l'API, pas seulement par l'écran.</p>
+<ul class="check">
+  <li>L'identité apparaît pour l'enquêteur</li>
+  <li>Une note de visite a été rédigée</li>
+  <li>Un contrôle est planifié et son résultat saisi</li>
+  <li>En Analyste, la saisie du résultat est refusée</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>7. Explorer le cube des pertes</h2>
+<p>Cliquer sur <b class="ui">Exploration</b>. Les pertes sont précalculées par Spark SQL (<code>GROUP BY CUBE</code>) pour toutes les combinaisons quartier × mois × tarif.</p>
+<figure><img src="img/tuto/exploration.png"><figcaption>Le montant perdu, par quartier et par mois</figcaption></figure>
+<ol>
+  <li><b class="ui">Mesure</b> : passer de <b>Taux de pertes</b> (%) à <b>Énergie perdue</b> (MWh) puis à <b>Montant perdu</b> (DH). Plus une case est sombre, plus la perte est forte.</li>
+  <li><b class="ui">Lignes</b> : passer de <b>Quartier</b> à <b>Tarif</b> (résidentiel social, résidentiel, professionnel).</li>
+  <li>Revenir à <b>Quartier</b> et choisir un <b class="ui">Tarif</b> dans la liste : le tableau ne garde que ce tarif.</li>
+  <li>Cliquer sur l'en-tête <b class="ui">Total</b> pour inverser le tri.</li>
+  <li>Survoler une case : une bulle donne la valeur exacte.</li>
+</ol>
+<p>En bas, <b class="ui">Requête Spark SQL</b> montre la requête qui correspond à vos choix : elle change à chaque clic.</p>
+<ul class="check">
+  <li>J'ai essayé les trois mesures et les deux types de lignes</li>
+  <li>J'ai filtré un tarif et inversé le tri</li>
+  <li>La requête SQL change avec mes choix</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>8. Gouvernance : qualité, catalogue et droits d'accès</h2>
+<p>Cliquer sur <b class="ui">Gouvernance</b>. Les boutons en haut mènent aux quatre parties de l'écran.</p>
+<h3>8.1 Qualité</h3>
+<figure class="small"><img src="img/tuto/qualite.png"><figcaption>Les attentes Great Expectations du dernier lot</figcaption></figure>
+<p>Chaque ligne est une règle vérifiée par <b>Great Expectations</b> avant l'entrée dans Silver (compteur et date renseignés, consommation entre 0 et 500 kWh par jour, doublons, format de l'identifiant client…). Une règle <b>bloquante</b> envoie la ligne fautive en quarantaine ; une règle d'<b>alerte</b> prévient sans bloquer. La colonne <b class="ui">Rejetées</b> donne le nombre de lignes écartées : ce sont de vraies valeurs aberrantes du jeu SGCC.</p>
+<h3>8.2 Catalogue et lignage</h3>
+<p>Cliquer sur la carte <b>silver.readings</b> : les tables dont elle dépend et celles qu'elle alimente restent allumées, les autres s'estompent. Les colonnes en rouge sont des données personnelles directes (nom, adresse), en orange des données pseudonymisées. Cliquer sur <b class="ui">Effacer la sélection</b> pour revenir.</p>
+<figure><img src="img/tuto/lignage.png"><figcaption>Le lignage de silver.readings, de Bronze jusqu'à Gold</figcaption></figure>
+<h3>8.3 Accès par rôle</h3>
+<p>Le tableau dit qui peut lire ou écrire quoi. La colonne de votre rôle actuel est surlignée : changez de rôle en haut et regardez la colonne se déplacer.</p>
+<figure class="small"><img src="img/tuto/acces.png"><figcaption>Les droits de chaque rôle ; ici le rôle Enquêteur est surligné</figcaption></figure>
+<ul class="check">
+  <li>J'ai lu les règles de qualité et le nombre de lignes rejetées</li>
+  <li>J'ai suivi le lignage d'une table</li>
+  <li>J'ai vu la colonne de mon rôle changer</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>9. Le droit à l'effacement (RGPD, loi 09-08)</h2>
+<p>Toujours sur <b class="ui">Gouvernance</b>, descendre à <b class="ui">Droit à l'effacement</b>. Un client a demandé que toutes ses données soient supprimées.</p>
+<div class="warn"><b>Attention : l'effacement est définitif</b>, c'est tout son intérêt. Le client effacé ne reviendra pas, même après la remise à zéro de la démo. Pour refaire le test, il suffit d'effacer un autre client : il y en a 42 000.</div>
+<ol>
+  <li>En rôle <b>Analyste</b> ou <b>Enquêteur</b>, le bouton <b class="ui">Exécuter l'effacement</b> est grisé : seul le Responsable RGPD peut le faire.</li>
+  <li>Choisir le rôle <b>Responsable RGPD</b> en haut.</li>
+  <li>Le champ <b class="ui">Client concerné</b> est déjà rempli avec un client de la tournée ; on peut y taper un autre identifiant.</li>
+  <li>Cliquer sur <b class="ui">Exécuter l'effacement</b>. Airflow lance le job d'effacement ; les étapes se cochent une à une, avec le détail réel de chaque étape (nombre de lignes supprimées par table). Compter <b>environ 40 secondes à 1 minute</b>.</li>
+</ol>
+<div class="two">
+<figure><img src="img/tuto/effacement_en_cours.png"><figcaption>Effacement en cours, étape par étape</figcaption></figure>
+<figure><img src="img/tuto/effacement_fini.png"><figcaption>Effacement terminé et consigné au journal</figcaption></figure>
+</div>
+<p>Ce qui est supprimé : la ligne du client dans PostgreSQL (propagée par CDC), ses relevés et événements dans Bronze, son identité, ses relevés et ses étiquettes dans Silver, ses features, scores et alertes dans Gold. Puis un <code>VACUUM</code> à rétention nulle purge l'historique Delta : on ne peut plus retrouver les données par « voyage dans le temps ».</p>
+<p><b>Vérifier :</b> cliquer sur <b class="ui">Vérifier le dossier du client</b> : la page affiche « Données effacées ». Le client a aussi disparu de la tournée, des alertes et des scores.</p>
+<figure class="small"><img src="img/tuto/effacement_dossier.png"><figcaption>Le dossier d'un client effacé</figcaption></figure>
+<ul class="check">
+  <li>L'effacement est refusé hors du rôle Responsable RGPD</li>
+  <li>Les 6 étapes se sont cochées</li>
+  <li>Le dossier du client affiche « Données effacées »</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>10. Les coulisses : les outils du data engineer</h2>
+<table>
+  <tr><th style="width:17%">Outil</th><th style="width:30%">Adresse et identifiants</th><th>Quoi regarder</th></tr>
+  <tr><td><b>Airflow</b></td><td>http://localhost:8081<br>admin / admin</td><td>Les 4 DAG : <code>gridguard_bootstrap</code> (chargement initial), <code>gridguard_daily</code> (recalcul de nuit), <code>gridguard_retrain</code> (réentraînement), <code>gridguard_rgpd_erase</code> (vous venez de le déclencher en section 9). Cliquer sur un DAG puis sur <b class="ui">Graph</b> pour voir ses tâches.</td></tr>
+  <tr><td><b>MLflow</b></td><td>http://localhost:5000</td><td><b class="ui">Models</b> : le modèle <code>gridguard-fraud</code> et l'alias <code>champion</code> qui désigne la version en production. <b class="ui">Experiments</b> : la comparaison GBT, forêt aléatoire, régression logistique (AUC, AUC-PR, précision sur les 100 premiers).</td></tr>
+  <tr><td><b>Grafana</b></td><td>http://localhost:3001<br>(lecture sans compte, admin / admin pour modifier)</td><td>Le tableau de bord « GridGuard — supervision du pipeline » : relevés reçus par seconde, messages par topic Kafka, lignes par table Delta, contrôles qualité, modèle champion, pertes par quartier, fraîcheur des scores.</td></tr>
+  <tr><td><b>MinIO</b></td><td>http://localhost:9001<br>gridguard / gridguard-secret</td><td>Le bucket <code>lakehouse</code> : les dossiers <code>bronze</code>, <code>silver</code>, <code>gold</code>. Chaque table Delta contient ses fichiers Parquet et son journal <code>_delta_log</code>.</td></tr>
+  <tr><td><b>API</b></td><td>http://localhost:8000/docs</td><td>Toutes les routes de la couche de service, testables depuis le navigateur.</td></tr>
+</table>
+<div class="two">
+<figure><img src="img/tuto/airflow.png"><figcaption>Airflow : les DAG du projet</figcaption></figure>
+<figure><img src="img/tuto/mlflow.png"><figcaption>MLflow : le modèle enregistré et sa version champion</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="img/tuto/grafana.png"><figcaption>Grafana : supervision temps réel</figcaption></figure>
+<figure><img src="img/tuto/minio.png"><figcaption>MinIO : le lac de données en trois couches</figcaption></figure>
+</div>
+<ul class="check">
+  <li>J'ai ouvert les 4 DAG dans Airflow</li>
+  <li>J'ai trouvé la version champion dans MLflow</li>
+  <li>J'ai regardé les relevés reçus par seconde dans Grafana</li>
+  <li>J'ai parcouru Bronze, Silver et Gold dans MinIO</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>11. (Facultatif) Le recalcul batch et le réentraînement</h2>
+<p>À faire <b>en dernier</b>, quand vous avez au moins 45 minutes devant vous.</p>
+<ol>
+  <li>Sur l'écran <b class="ui">Pipeline</b>, cliquer sur <b class="ui">Lancer le recalcul batch</b>. Le bouton affiche la progression, et les tâches du DAG passent en bleu (en cours) puis en vert.</li>
+  <li>Pendant le recalcul, la couche temps réel est <b>mise en pause</b> : plus d'alertes. C'est voulu. Docker n'a que 8 Go de mémoire et ne peut pas faire tourner les deux Spark en même temps. Kafka garde les relevés en attente, rien n'est perdu.</li>
+  <li>À la fin (environ 40 minutes), la couche temps réel repart seule et rattrape son retard. Le compteur <b class="ui">Dernier recalcul batch</b> affiche la nouvelle heure.</li>
+</ol>
+<p><b>Réentraîner le modèle</b> avec les résultats de contrôle saisis en section 6 : dans Airflow, lancer le DAG <code>gridguard_retrain</code> (bouton ▶). Il entraîne de nouveau les trois modèles, garde le meilleur (selon l'AUC-PR), l'enregistre comme nouvelle version dans MLflow et lui donne l'alias <code>champion</code> : la couche temps réel le charge alors toute seule.</p>
+<ul class="check">
+  <li>Le recalcul batch est allé au bout, toutes les tâches en vert</li>
+  <li>Les alertes ont repris après le recalcul</li>
+  <li>(Facultatif) Une nouvelle version du modèle apparaît dans MLflow</li>
+</ul>
+
+<h2 style="margin-top:16px">12. Récapitulatif et remise à zéro</h2>
+<h3>Ce que vous avez testé</h3>
+<table>
+  <tr><th>Fonctionnalité</th><th style="width:14%">Section</th></tr>
+  <tr><td>Carte des pertes, vigilance, indicateurs, alertes en direct</td><td>1</td></tr>
+  <tr><td>Pipeline Lambda : Kafka, Spark Streaming, Bronze, Silver, Gold, DAG</td><td>2</td></tr>
+  <tr><td>Alertes temps réel, filtres, planification</td><td>3</td></tr>
+  <tr><td>Tournée de contrôles et rendement du modèle</td><td>4</td></tr>
+  <tr><td>Dossier client, consommation, explication du score, pseudonymisation</td><td>5</td></tr>
+  <tr><td>Rôles, note de visite par IA locale, saisie du résultat, boucle CDC</td><td>6</td></tr>
+  <tr><td>Cube Spark SQL : mesures, axes, filtres, requête</td><td>7</td></tr>
+  <tr><td>Qualité Great Expectations, catalogue et lignage, droits par rôle</td><td>8</td></tr>
+  <tr><td>Droit à l'effacement de bout en bout</td><td>9</td></tr>
+  <tr><td>Airflow, MLflow, Grafana, MinIO</td><td>10</td></tr>
+  <tr><td>Recalcul batch et réentraînement</td><td>11</td></tr>
+</table>
+<h3>Remettre la démonstration à zéro</h3>
+<p>Pour refaire le parcours, ou avant la soutenance : dans un terminal, à la racine du projet,</p>
+<pre>scripts\reset_demo.bat</pre>
+<p>Le script supprime tous les contrôles planifiés et les résultats saisis (la suppression est aussi propagée au lac par Debezium), puis relance tous les services, simulateur et couche temps réel compris. Recharger ensuite la page (F5) : toute la tournée est de nouveau « à planifier ». Après une relance de la couche temps réel, attendre environ 3 minutes avant les premières alertes.</p>
+<p><b>Ce que la remise à zéro ne fait pas :</b> elle ne fait pas revenir un client effacé, et elle ne vide pas le journal des effacements (un registre RGPD se conserve). Le temps simulé continue d'avancer.</p>
+<p><b>Arrêter l'application :</b> <code>docker compose --profile live down</code> (les données sont gardées). Pour la relancer : <code>docker compose --profile live up -d</code>.</p>
+</section>
+
+</body>
+</html>

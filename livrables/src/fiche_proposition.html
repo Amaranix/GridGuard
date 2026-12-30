@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche de proposition — GridGuard</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm 10mm 13mm; }
+  :root { --accent: #0f7a3d; --ink: #1c2321; --muted: #5b6662; --line: #d5dcd8; --soft: #f1f6f3; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 8.6pt; line-height: 1.32; color: var(--ink); margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--accent); padding-bottom: 5px; margin-bottom: 7px; }
+  .school { font-size: 7.6pt; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  h1 { font-size: 14.5pt; margin: 2px 0 0; letter-spacing: -.01em; }
+  h1 span { color: var(--accent); }
+  .meta { text-align: right; font-size: 7.8pt; color: var(--muted); line-height: 1.45; white-space: nowrap; flex: none; margin-left: 12px; }
+  .meta b { color: var(--ink); }
+  section { margin-bottom: 6px; }
+  h2 { font-size: 9.4pt; margin: 0 0 3px; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+  h2 .n { background: var(--accent); color: #fff; border-radius: 50%; width: 15px; height: 15px; font-size: 8pt; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  p { margin: 0 0 3px; }
+  ul { margin: 0; padding-left: 14px; }
+  li { margin-bottom: 1.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+  th, td { border: 1px solid var(--line); padding: 2.5px 5px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .box { background: var(--soft); border-left: 3px solid var(--accent); padding: 4px 7px; }
+  .medal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 3px; }
+  .medal div { border: 1px solid var(--line); border-radius: 3px; padding: 3px 5px; font-size: 7.8pt; }
+  .medal b { display: block; font-size: 8.2pt; }
+  .bronze b { color: #9a5b1e; } .silver b { color: #5f6b72; } .gold b { color: #a07c00; }
+  .stack { font-size: 7.9pt; color: var(--muted); margin-top: 3px; }
+  .stack b { color: var(--ink); }
+  .src { font-size: 6.8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3px; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="school">EMSI · Module Processus Decisionnel BigData</div>
+    <h1>Fiche de proposition — <span>GridGuard</span><br>Détection de la fraude électrique</h1>
+  </div>
+  <div class="meta">
+    <b>5IIR AI/DATA</b> · Groupe G3 · EMSI Centre<br>
+    Binôme : <b>AMRANI Ismail</b> · <b>LAMZOURI Ishak</b><br>
+    Date : 04/12/2026
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">1</span>Titre et problème métier</h2>
+  <p><b>GridGuard — plateforme décisionnelle de détection des pertes non techniques sur le réseau électrique basse tension.</b>
+  Au Maroc, la fraude (compteurs trafiqués, branchements illicites) coûte environ <b>1 Md DH par an</b> à l'ONEE. La SRM Rabat-Salé-Kénitra a relevé plus de <b>1 199 fraudes</b> en basse tension et plus de <b>26 M DH</b> de préjudice entre janvier et mai 2026.
+  Le choix des clients à contrôler reste largement manuel (enquêtes de terrain). <b>Objectif :</b> calculer un score de risque par client pour <b>prioriser les contrôles terrain</b>, et surveiller la consommation du réseau <b>en temps réel</b>.</p>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Sources de données</h2>
+  <table>
+    <tr><th style="width:24%">Source</th><th>Nature et volumétrie</th><th style="width:21%">Mode d'accès</th></tr>
+    <tr><td>Historique de consommation (dataset SGCC, State Grid Corp. of China)</td><td>Données réelles : 42 372 clients × 1 035 jours (01/2014 → 10/2016), soit environ <b>43,9 M de relevés</b>. Environ 9 % des clients sont étiquetés fraudeurs.</td><td>Fichiers CSV → <b>batch</b></td></tr>
+    <tr><td>Relevés des compteurs</td><td>Simulateur qui rejoue les relevés comme des compteurs intelligents, avec un débit réglable (jusqu'à plusieurs milliers d'événements par seconde).</td><td><b>Flux</b> Kafka (producteur)</td></tr>
+    <tr><td>Référentiel clients et contrats</td><td>PostgreSQL simulé (identité générée, adresse, quartier de Casablanca, tarif, contrat) : environ 42 000 clients.</td><td><b>CDC Debezium</b> → Kafka</td></tr>
+    <tr><td>Résultats des contrôles terrain</td><td>Table PostgreSQL (fraude confirmée ou non), qui sert de boucle de retour au modèle.</td><td><b>CDC Debezium</b></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Architecture Lambda, organisée en médaillon (Delta Lake sur MinIO)</h2>
+  <div class="grid">
+    <div>
+      <p><b>Justification :</b> le cas combine un <b>gros historique</b> (3 ans, pour entraîner le modèle et recalculer les profils de consommation chaque nuit) et un besoin de <b>faible latence</b> (alerte dès qu'un relevé anormal arrive). La <b>couche batch</b> recalcule les vues complètes, la <b>couche speed</b> (Spark Structured Streaming) traite les derniers relevés, et les deux sont <b>réconciliées dans Gold</b>.</p>
+      <p><b>Risque traité (logique dupliquée) :</b> une <b>bibliothèque PySpark commune</b> de features, utilisée à l'identique par les deux chemins. <b>Limite :</b> deux pipelines à exploiter et à superviser.</p>
+    </div>
+    <div>
+      <div class="medal">
+        <div class="bronze"><b>Bronze</b>Données brutes Kafka, CDC et CSV, sans perte, avec horodatage d'ingestion et source.</div>
+        <div class="silver"><b>Silver</b><strong>Great Expectations</strong> à l'entrée, puis nettoyage, dédoublonnage, typage, pseudonymisation.</div>
+        <div class="gold"><b>Gold</b>Cube des pertes, features ML, scores de risque, KPI. Consommé par le SQL, le ML et le dashboard.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Question prédictive et indicateurs de décision</h2>
+  <div class="grid">
+    <div>
+      <p><b>Question :</b> <i>« Ce client a-t-il un profil de consommation frauduleux, et quels clients contrôler en priorité ? »</i>
+      C'est une classification binaire supervisée en <b>Spark MLlib</b> : un modèle <b>GBT</b> comparé à un Random Forest et à une régression logistique, avec pondération des classes pour gérer le déséquilibre.</p>
+      <p><b>Feature engineering :</b> chute de consommation, jours à zéro, coefficient de variation, tendances glissantes, ratio semaine / week-end, écart à la médiane du quartier.</p>
+    </div>
+    <div class="box">
+      <b>Évaluation :</b> AUC-PR, précision@k et rappel@k, où k est le nombre de contrôles possibles. Les modèles sont suivis dans <b>MLflow</b>.<br>
+      <b>Indicateurs de décision :</b>
+      <ul>
+        <li>Taux de réussite des contrôles, comparé à des contrôles au hasard (environ 9 %)</li>
+        <li>Pertes estimées en kWh et en DH, par quartier et par période</li>
+        <li>Montant récupérable estimé, nombre d'alertes en temps réel</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Données personnelles et mesures RGPD / loi 09-08 (CNDP)</h2>
+  <p><b>Données concernées :</b> identité, adresse, n° de contrat et <b>courbe de consommation</b> (elle révèle les habitudes de vie). Toutes les identités sont <b>synthétiques</b>.
+  <b>Mesures :</b> pseudonymisation dès Silver (hachage salé de l'identifiant ; identités dans une table séparée à accès restreint) · minimisation (Gold sans identité) · <b>contrôle d'accès par rôle</b> (l'analyste voit des données pseudonymisées, l'enquêteur voit l'identité) · <b>droit à l'effacement démontré</b> (DELETE + VACUUM Delta, propagé de Bronze à Gold) · durée de conservation · journal des accès · <b>catalogue de données</b> avec les champs personnels marqués et le lignage des données.
+  Le score sert d'<b>aide à la décision</b> : aucune sanction automatique, un humain décide toujours.</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Répartition des rôles et stack</h2>
+  <p><b>AMRANI Ismail</b> — Ingestion, lakehouse et qualité (Kafka Connect, Debezium, Delta Lake, Great Expectations) et orchestration Airflow. &nbsp;
+  <b>LAMZOURI Ishak</b> — Analytics et ML (cube Spark SQL, MLlib, MLflow). &nbsp;
+  <b>En commun</b> — Visualisation et gouvernance (application web, Grafana, catalogue, RGPD).</p>
+  <p class="stack"><b>Stack (Docker Compose, en local) :</b> Kafka · Kafka Connect · Debezium · PostgreSQL · MinIO · Spark (Structured Streaming, SQL, MLlib) · Delta Lake · Great Expectations · Airflow · MLflow ·
+  <b>Dashboard métier : application web sur mesure (équivalent Superset)</b>, en Next.js et FastAPI, avec carte des quartiers, alertes en direct et explication des scores · <b>Monitoring temps réel : Prometheus + Grafana</b> · Ollama (note d'aide à l'enquêteur, en local).</p>
+</section>
+
+<div class="src">Sources : dataset SGCC (github.com/henryRDlab/ElectricityTheftDetection) · Bladi.net, « le vol d'électricité coûte 1 Md DH par an à l'ONEE » · EcoActu, « SRM RSK : plus de 26 MDH de préjudice » (2026).</div>
+
+</body>
+</html>

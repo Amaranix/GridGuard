@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Présentation — GridGuard</title>
+<style>
+  @page { size: 338.67mm 190.5mm; margin: 0; }
+  :root { --paper: #EEF2F5; --ink: #17212B; --muted: #4E5D6B; --data: #2B6CB0; --green: #3E9B5F; --yellow: #F2C230; --orange: #E8742A; --red: #B3261E; --rule: #D3DCE3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); }
+  .s { width: 338.67mm; height: 190.5mm; padding: 15mm 18mm 13mm; background: var(--paper); position: relative; break-after: page; overflow: hidden; display: flex; flex-direction: column; }
+  .s:last-child { break-after: auto; }
+  .s::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, var(--green) 0 25%, var(--yellow) 25% 50%, var(--orange) 50% 75%, var(--red) 75%); }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 9mm; background: var(--ink); color: #c9d3dc; font-size: 10pt; display: flex; align-items: center; justify-content: space-between; padding: 0 18mm; letter-spacing: .04em; }
+  .bar b { color: #fff; letter-spacing: .1em; }
+  h1 { font-size: 30pt; margin: 6mm 0 3mm; line-height: 1.1; text-transform: uppercase; letter-spacing: .01em; font-weight: 800; }
+  h2 { font-size: 15pt; color: var(--muted); font-weight: 500; margin: 0 0 6mm; }
+  p, li { font-size: 15pt; line-height: 1.4; }
+  ul { margin: 0; padding-left: 7mm; } li { margin-bottom: 2.5mm; }
+  .grid { display: grid; gap: 7mm; flex: 1; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border-top: 3px solid var(--ink); padding-top: 3mm; }
+  .card h3 { margin: 0 0 2mm; font-size: 15pt; text-transform: uppercase; letter-spacing: .03em; }
+  .card p { font-size: 12.5pt; margin: 0; color: #24313d; }
+  .big { font-size: 46pt; font-weight: 800; line-height: 1; }
+  .kpi span { display: block; font-size: 12.5pt; color: var(--muted); margin-top: 2mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 13pt; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 2.2mm 3mm; text-align: left; }
+  th { border-bottom: 2px solid var(--ink); font-size: 11pt; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: Consolas, monospace; font-size: .9em; background: #fff; padding: 0 1.5mm; }
+  pre { font-family: Consolas, monospace; font-size: 11.5pt; background: var(--ink); color: #e6edf3; padding: 4mm 5mm; margin: 0; line-height: 1.45; }
+  .tag { display: inline-block; font-size: 10.5pt; font-weight: 700; padding: .5mm 2mm; margin-right: 1.5mm; }
+  .v { background: var(--green); } .j { background: var(--yellow); } .o { background: var(--orange); } .r { background: var(--red); color: #fff; }
+  .num { position: absolute; right: 18mm; bottom: 9mm; font-size: 10pt; color: var(--muted); }
+  .flow { display: flex; align-items: stretch; gap: 3mm; margin: 4mm 0 6mm; }
+  .flow div { flex: 1; background: #fff; border: 2px solid var(--ink); padding: 3mm; font-size: 12pt; }
+  .flow div b { display: block; font-size: 13.5pt; text-transform: uppercase; margin-bottom: 1mm; }
+  .flow i { align-self: center; font-style: normal; font-size: 18pt; color: var(--muted); }
+  .title-s { background: var(--ink); color: #fff; justify-content: center; }
+  .title-s h1 { font-size: 64pt; margin: 0; }
+  .title-s h2 { color: #c9d3dc; font-size: 20pt; }
+</style>
+</head>
+<body>
+
+<section class="s title-s">
+  <div style="font-size:12pt;letter-spacing:.12em;color:#9fb0bf;text-transform:uppercase">EMSI · Processus Decisionnel BigData · Novembre 2026</div>
+  <h1>GridGuard</h1>
+  <h2>Le bulletin météo des pertes électriques : détecter la fraude sur un réseau basse tension marocain</h2>
+  <p style="color:#fff;font-size:16pt;margin-top:10mm">Ismail Amrani · Ishak Lamzouri</p>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Le problème</span></div>
+  <h1>Une partie de l'électricité n'est jamais payée</h1>
+  <h2>Branchements illicites, compteurs trafiqués, index bloqués : les pertes non techniques</h2>
+  <div class="grid g3">
+    <div class="kpi"><div class="big">7–20 %</div><span>de l'énergie injectée perdue selon le quartier (pertes techniques comprises)</span></div>
+    <div class="kpi"><div class="big">42 372</div><span>compteurs : impossible de tous les contrôler</span></div>
+    <div class="kpi"><div class="big">8,6 %</div><span>de fraudeurs : un contrôle au hasard échoue 9 fois sur 10</span></div>
+  </div>
+  <p style="font-size:19pt;margin-top:6mm"><b>Question décisionnelle :</b> avec N visites cette semaine, quels compteurs contrôler pour trouver le plus de fraudes ?</p>
+  <div class="num">2</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Données</span></div>
+  <h1>Des données réelles, un contexte marocain</h1>
+  <div class="grid g2">
+    <div class="card"><h3>SGCC (réel)</h3><p>42 372 compteurs · 1 034 jours de consommation · 3 615 fraudes confirmées par des contrôles.<br>Incomplet (relevés manquants) et bruité (valeurs aberrantes) : un vrai cas de qualité de données.</p></div>
+    <div class="card"><h3>Transposition (synthétique)</h3><p>16 quartiers de Casablanca, identités et tarifs dans PostgreSQL ; compteurs de tête simulés pour mesurer l'énergie injectée ; calendrier décalé à 2026 ; les 60 derniers jours rejoués en direct.</p></div>
+  </div>
+  <div class="num">3</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Architecture</span></div>
+  <h1>Architecture Lambda, médaillon Delta Lake</h1>
+  <div class="flow">
+    <div><b>Sources</b>Simulateur de compteurs · PostgreSQL · SGCC</div><i>→</i>
+    <div><b>Kafka</b>5 topics · Debezium CDC</div><i>→</i>
+    <div><b>Speed</b>Spark Structured Streaming · scoring temps réel · alertes</div><i>→</i>
+    <div><b>Service</b>FastAPI · delta-rs · SSE · rôles</div><i>→</i>
+    <div><b>Décision</b>Tableau de bord · Grafana</div>
+  </div>
+  <div class="flow">
+    <div><b>Bronze</b>brut, en ajout seul · 30,1 M relevés</div><i>→</i>
+    <div><b>Great Expectations</b>10 attentes · quarantaine</div><i>→</i>
+    <div><b>Silver</b>propre · pseudonymisé</div><i>→</i>
+    <div><b>Gold</b>features · scores · cube</div><i>→</i>
+    <div><b>Airflow · MLflow</b>4 DAG · registre, alias champion</div>
+  </div>
+  <p style="font-size:13.5pt;color:var(--muted)">Un seul <code>docker-compose.yml</code> · 16 services · tient dans 8 Go de RAM</p>
+  <div class="num">4</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Ingestion</span></div>
+  <h1>Trois voies d'entrée</h1>
+  <div class="grid g3">
+    <div class="card"><h3>Batch</h3><p>CSV SGCC dans la zone landing de MinIO → unpivot (large → long) → <code>bronze.meter_readings</code> partitionnée par mois. 30,1 millions de lignes en 9 minutes.</p></div>
+    <div class="card"><h3>Flux</h3><p>Simulateur : un jour simulé toutes les 8 s, ~5 000 messages/s, puis de nouvelles fraudes inventées au-delà du jeu de données.</p></div>
+    <div class="card"><h3>CDC Debezium</h3><p>Le WAL de PostgreSQL devient des événements : snapshot de 42 372 clients, contrôles saisis, suppressions RGPD. Appliqués au lac par MERGE Delta.</p></div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Qualité et analyse</span></div>
+  <h1>Qualité à l'entrée de Silver, cube en Gold</h1>
+  <div class="grid g2">
+    <div>
+      <table>
+        <tr><th>Attente Great Expectations</th><th>Résultat</th></tr>
+        <tr><td>meter_id, date non nuls</td><td>100 %</td></tr>
+        <tr><td>kwh entre 0 et 500</td><td>99,94 % · 19 143 en quarantaine</td></tr>
+        <tr><td>(compteur, jour) unique</td><td>100 %</td></tr>
+        <tr><td>identifiant client <code>^C-[0-9A-F]{6}$</code></td><td>100 %</td></tr>
+        <tr><td>tarif dans la liste</td><td>100 %</td></tr>
+      </table>
+    </div>
+    <div>
+      <pre>SELECT district_id, month, tariff,
+  (SUM(injected) - SUM(billed))
+     / SUM(injected) * 100 AS loss_pct,
+  grouping_id(...) AS grouping_level
+FROM daily
+GROUP BY CUBE (district_id, month, tariff)</pre>
+      <p style="font-size:13pt">Pertes historiques : <span class="tag r">Hay Mohammadi 19,6 %</span><span class="tag r">Sidi Moumen 19,6 %</span><span class="tag j">Maârif 7,3 %</span></p>
+    </div>
+  </div>
+  <div class="num">6</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Machine learning</span></div>
+  <h1>Classer plutôt que deviner</h1>
+  <div class="grid g2">
+    <div>
+      <table>
+        <tr><th>Spark MLlib</th><th>AUC ROC</th><th>AUC PR</th><th>Top 100</th></tr>
+        <tr><td><b>GBT (champion)</b></td><td class="n"><b>0,800</b></td><td class="n"><b>0,383</b></td><td class="n"><b>76 %</b></td></tr>
+        <tr><td>Random Forest</td><td class="n">0,779</td><td class="n">0,329</td><td class="n">67 %</td></tr>
+        <tr><td>Régression logistique</td><td class="n">0,730</td><td class="n">0,267</td><td class="n">55 %</td></tr>
+        <tr><td>Hasard</td><td class="n">0,500</td><td class="n">0,086</td><td class="n">8,6 %</td></tr>
+      </table>
+      <p style="font-size:13pt;margin-top:4mm">27 features issues d'<b>une seule bibliothèque</b> partagée par le batch et le streaming ; le profil sur tout l'historique a fait passer l'AUC de 0,72 à 0,80.</p>
+    </div>
+    <div class="kpi" style="align-self:center"><div class="big" style="font-size:80pt;color:var(--green)">8,8×</div><span style="font-size:16pt">plus de fraudes trouvées à effort de contrôle égal : 76 fraudeurs parmi les 100 premiers du classement, contre 8 à 9 au hasard.</span></div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Temps réel et MLOps</span></div>
+  <h1>Du compteur à l'alerte en quelques secondes</h1>
+  <div class="grid g2">
+    <ul>
+      <li>Fenêtre de 372 jours × 42 372 clients en mémoire, initialisée depuis la vue batch</li>
+      <li>Chaque jour complet : features, modèle <code>champion</code> chargé depuis MLflow, comparaison avec la veille</li>
+      <li>Franchissement du seuil 0,7 ou 7 jours à zéro → alerte Kafka → carte en direct (SSE)</li>
+      <li>Le recalcul nocturne remplace la vue speed : Lambda</li>
+    </ul>
+    <ul>
+      <li>Airflow : <code>bootstrap</code>, <code>daily</code> (02:00), <code>retrain</code> (dimanche), <code>rgpd_erase</code></li>
+      <li>DockerOperator + pool à une place : un job Spark à la fois</li>
+      <li>MLflow : 3 runs par entraînement, registre, promotion par alias sans redéploiement</li>
+      <li>Boucle de rétroaction : le résultat saisi par l'enquêteur revient par CDC dans les étiquettes</li>
+    </ul>
+  </div>
+  <div class="num">8</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Visualisation</span></div>
+  <h1>Le bulletin météo des pertes</h1>
+  <div class="grid g3">
+    <div class="card"><h3>Bulletin</h3><p>Carte de vigilance par quartier (isolignes sur le cube), front de pertes, alertes qui tombent en direct.</p></div>
+    <div class="card"><h3>Contrôles</h3><p>Tournée sous contrainte de capacité ; dossier client : courbe de 180 jours, anomalie à sa durée exacte, raisons du score, note de visite rédigée par Ollama (local).</p></div>
+    <div class="card"><h3>Exploration</h3><p>Le cube en bandes de couleur et la requête Spark SQL générée par les choix de l'utilisateur.</p></div>
+    <div class="card"><h3>Pipeline</h3><p>Le flux animé, les compteurs Bronze, Silver et quarantaine en direct, le DAG Airflow tâche par tâche.</p></div>
+    <div class="card"><h3>Alertes</h3><p>Filtrage par quartier et niveau, planification en un clic.</p></div>
+    <div class="card"><h3>Grafana</h3><p>Débit Kafka, volumétrie du lakehouse, qualité, modèle, fraîcheur des scores.</p></div>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Visualisation</span></div>
+  <h1 style="margin-bottom:4mm">Sur les vraies données du pipeline</h1>
+  <div class="grid g2" style="gap:5mm">
+    <img src="img/bulletin.png" style="width:100%;border:2px solid var(--ink)">
+    <img src="img/dossier.png" style="width:100%;border:2px solid var(--ink)">
+  </div>
+  <p style="font-size:12pt;color:var(--muted);margin:3mm 0 0">Bulletin (carte de vigilance sur le cube Gold, alertes en direct) · dossier client en rôle Enquêteur (série réelle, anomalie, raisons, identité)</p>
+  <div class="num">10</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Gouvernance</span></div>
+  <h1>RGPD et loi 09-08 : intégrés dès la conception</h1>
+  <div class="grid g2">
+    <ul>
+      <li><b>Pseudonymisation</b> : SHA-256 salé sous Bronze ; noms et adresses isolés dans une seule table</li>
+      <li><b>Accès par rôle</b> : l'Analyste ne voit pas l'identité, seul l'Enquêteur saisit un résultat</li>
+      <li><b>Explicabilité</b> : chaque score montre ses raisons, l'humain décide (art. 22)</li>
+    </ul>
+    <ul>
+      <li><b>Droit à l'effacement</b> : PostgreSQL → Debezium → DAG Airflow → DELETE sur 14 tables Delta → <code>VACUUM RETAIN 0 HOURS</code></li>
+      <li><b>Catalogue et lignage</b> lus dans le journal Delta ; colonnes classées en donnée personnelle directe ou indirecte</li>
+      <li><b>IA locale</b> : la note de visite ne quitte pas la machine</li>
+    </ul>
+  </div>
+  <div class="num">11</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Démonstration</span></div>
+  <h1>Démonstration</h1>
+  <ol style="font-size:17pt;line-height:1.55">
+    <li>Bulletin : la carte du mois, les alertes en direct</li>
+    <li>Pipeline : recalcul batch suivi dans Airflow ; les 3 runs dans MLflow</li>
+    <li>Contrôles : tournée, dossier, rôle Enquêteur, note Ollama, « fraude confirmée »</li>
+    <li>Exploration : le cube et sa requête Spark SQL</li>
+    <li>Gouvernance : effacement RGPD suivi étape par étape</li>
+    <li>Grafana : le pipeline sous supervision</li>
+  </ol>
+  <div class="num">12</div>
+</section>
+
+<section class="s">
+  <div class="bar"><b>GRIDGUARD</b><span>Bilan</span></div>
+  <h1>Bilan et perspectives</h1>
+  <div class="grid g2">
+    <div class="card"><h3>Ce que nous avons livré</h3><p>Les 7 volets du cahier des charges, fonctionnels de bout en bout sur 30 millions de relevés réels ; un modèle qui multiplie par 8,8 l'efficacité des contrôles ; une interface pensée pour la décision.</p></div>
+    <div class="card"><h3>Pour aller plus loin</h3><p>Données d'un distributeur marocain ; Spark sur cluster ; état de streaming géré par Spark ; modèles profonds sur la série brute ; OpenMetadata et SSO ; séparer « compteur muet » et fraude.</p></div>
+  </div>
+  <p style="font-size:22pt;font-weight:700;margin-top:8mm">Merci. Questions ?</p>
+  <div class="num">13</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche de planification — GridGuard</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 11mm 12mm; }
+  :root { --accent: #0f7a3d; --ink: #1c2321; --muted: #5b6662; --line: #d5dcd8; --soft: #f1f6f3;
+          --ia: #1d5fa8; --il: #b4561a; --both: #0f7a3d; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 8.5pt; line-height: 1.32; color: var(--ink); margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--accent); padding-bottom: 5px; margin-bottom: 8px; }
+  .school { font-size: 7.6pt; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  h1 { font-size: 14.5pt; margin: 2px 0 0; }
+  h1 span { color: var(--accent); }
+  .meta { text-align: right; font-size: 7.8pt; color: var(--muted); line-height: 1.45; white-space: nowrap; margin-left: 12px; }
+  .meta b { color: var(--ink); }
+  h2 { font-size: 10pt; color: var(--accent); margin: 9px 0 4px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  p { margin: 0 0 4px; }
+  ul { margin: 0; padding-left: 14px; } li { margin-bottom: 1.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.9pt; }
+  th, td { border: 1px solid var(--line); padding: 2.5px 4px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  .who { display: inline-block; min-width: 22px; text-align: center; border-radius: 3px; color: #fff; font-size: 7pt; font-weight: 600; padding: 0 3px; }
+  .IA { background: var(--ia); } .IL { background: var(--il); } .X { background: var(--both); }
+  .legend { font-size: 7.8pt; color: var(--muted); margin-bottom: 4px; }
+  .legend .who { margin: 0 2px 0 8px; }
+  /* Gantt */
+  .gantt { table-layout: fixed; }
+  .gantt td.wk, .gantt th.wk { width: 5%; }
+  .gantt { font-size: 7.6pt; }
+  .gantt td.task { padding: 2px 4px; }
+  .gantt td.wk { padding: 0; border-left: 1px solid #e6ebe8; }
+  h2 { break-after: avoid; } tr { break-inside: avoid; }
+  .gantt td.wk div { height: 9px; margin: 3px 1px; border-radius: 2px; }
+  .gantt tr.phase td { background: var(--soft); font-weight: 600; color: var(--accent); }
+  .gantt th.wk { text-align: center; font-size: 7.3pt; padding: 2px 0; }
+  .gantt th:first-child { width: 49%; }
+  .gantt th:nth-child(2) { width: 6%; }
+  .gantt td.own { text-align: center; }
+  .ms { color: var(--accent); font-weight: 700; }
+  .page-break { break-before: page; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .note { background: var(--soft); border-left: 3px solid var(--accent); padding: 4px 7px; margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="school">EMSI · Module Processus Decisionnel BigData</div>
+    <h1>Fiche de planification — <span>GridGuard</span></h1>
+  </div>
+  <div class="meta">
+    5<sup>e</sup> année — Cycle ingénieur, filière IA / Data<br>
+    <b>Ismail Amrani</b> · <b>Ishak Lamzouri</b><br>
+    Date : 20/11/2026
+  </div>
+</header>
+
+<p><b>Hypothèse de durée :</b> 8 semaines de développement (S1 à S8) après la validation du sujet (S0). Les dates précises seront calées sur la date de soutenance.
+<b>Règle :</b> chaque étape doit être <b>démontrable</b> avant de passer à la suivante, et les fonctionnalités sont <b>gelées à la fin de S7</b> (S8 est réservée aux livrables et aux répétitions).</p>
+
+<h2>1. Diagramme de Gantt</h2>
+<div class="legend">Responsable :<span class="who IA">IA</span>Ismail Amrani<span class="who IL">IL</span>Ishak Lamzouri<span class="who X">2</span>Les deux &nbsp;·&nbsp; <span class="ms">◆</span> = jalon</div>
+<table class="gantt" id="gantt"></table>
+
+<h2 style="break-before: page">2. Jalons et critères de validation</h2>
+<table>
+  <tr><th style="width:6%">Jalon</th><th style="width:6%">Fin</th><th style="width:30%">Résultat attendu</th><th>Preuve (critère « terminé »)</th></tr>
+  <tr><td class="ms">J0</td><td>S0</td><td>Sujet validé</td><td>Validation écrite du prof (sujet, binôme, application web « équivalent Superset »)</td></tr>
+  <tr><td class="ms">J1</td><td>S1</td><td>Socle technique et données prêtes</td><td><code>docker compose up</code> démarre tous les services ; SGCC analysé ; référentiel clients généré ; maquette validée</td></tr>
+  <tr><td class="ms">J2</td><td>S2</td><td>Bronze alimenté par les 3 voies</td><td>Tables Bronze remplies par le batch (CSV), le flux (relevés) et le CDC (une modification dans PostgreSQL apparaît dans Bronze)</td></tr>
+  <tr><td class="ms">J3</td><td>S3</td><td>Silver fiable</td><td>Rapport Great Expectations généré ; lignes rejetées en quarantaine ; identifiants pseudonymisés</td></tr>
+  <tr><td class="ms">J4</td><td>S5</td><td>Gold, cube et modèle</td><td>Cube interrogeable en Spark SQL ; batch et speed réconciliés ; meilleur modèle enregistré dans MLflow avec ses métriques</td></tr>
+  <tr><td class="ms">J5</td><td>S6</td><td>Chaîne orchestrée et supervisée</td><td>DAG Airflow vert de bout en bout ; tableau de bord Grafana en direct</td></tr>
+  <tr><td class="ms">J6</td><td>S7</td><td>Application et gouvernance</td><td>6 écrans fonctionnels ; catalogue OpenMetadata avec lignage ; effacement RGPD démontré ; <b>gel des fonctionnalités</b></td></tr>
+  <tr><td class="ms">J7</td><td>S8</td><td>Livrables rendus</td><td>Dépôt Git, rapport (15 à 20 p), slides (10 à 15), fiche de contribution, 3 répétitions de la démo et une vidéo de secours</td></tr>
+</table>
+
+<h2>3. Correspondance avec le cahier des charges</h2>
+<table>
+  <tr><th style="width:17%">Exigence</th><th style="width:37%">Réalisation dans GridGuard</th><th style="width:7%">Quand</th><th>Preuve montrée pendant la démo</th></tr>
+  <tr><td>Ingestion en flux</td><td>Kafka Connect (relevés des compteurs) et Debezium CDC (clients, contrats, contrôles)</td><td>S2</td><td>Modifier un client dans PostgreSQL et le voir arriver dans Bronze</td></tr>
+  <tr><td>Lakehouse et qualité</td><td>Delta Lake sur MinIO, médaillon Bronze/Silver/Gold ; Great Expectations à l'entrée de Silver</td><td>S2–S3</td><td>Rapport GE et ligne invalide envoyée en quarantaine</td></tr>
+  <tr><td>Analytics</td><td>Cube des pertes en Spark SQL (CUBE / ROLLUP quartier × mois × tarif)</td><td>S4</td><td>Exploration du cube dans l'application</td></tr>
+  <tr><td>Machine Learning</td><td>LR, RF et GBT en MLlib avec feature engineering ; AUC-PR, précision@k</td><td>S4–S5</td><td>Comparaison des modèles dans MLflow, explication d'un score</td></tr>
+  <tr><td>MLOps</td><td>DAG Airflow de bout en bout, suivi et registre MLflow, réentraînement sur les retours terrain</td><td>S5–S6</td><td>Lancer le DAG en direct, nouvelle version du modèle</td></tr>
+  <tr><td>Restitution</td><td>Application web sur mesure (équivalent Superset) et Grafana en temps réel</td><td>S6–S7</td><td>Alertes qui arrivent en direct, carte des quartiers</td></tr>
+  <tr><td>Gouvernance</td><td>OpenMetadata (catalogue, champs personnels marqués, lignage), accès par rôle, RGPD et loi 09-08</td><td>S6–S7</td><td>Bouton « droit à l'effacement » : le client disparaît de Bronze à Gold</td></tr>
+  <tr><td>Architecture Lambda</td><td>Batch nocturne et speed en Structured Streaming, réconciliés dans Gold, avec une bibliothèque de features commune</td><td>S4</td><td>Écran « pipeline en direct » : les deux chemins et la vue fusionnée</td></tr>
+  <tr><td>Livrables</td><td>Dépôt Git, rapport, slides, démo, fiche de contribution</td><td>S8</td><td>—</td></tr>
+</table>
+
+<h2>4. Répartition de la charge</h2>
+<div class="two">
+  <div>
+    <p><span class="who IA">IA</span> <b>Ismail Amrani</b> — ingestion, lakehouse, qualité, orchestration</p>
+    <ul>
+      <li>docker-compose, Kafka, Kafka Connect, Debezium, simulateur</li>
+      <li>Bronze et Silver, Great Expectations, pseudonymisation</li>
+      <li>DAG Airflow, Prometheus et Grafana, OpenMetadata</li>
+    </ul>
+  </div>
+  <div>
+    <p><span class="who IL">IL</span> <b>Ishak Lamzouri</b> — analytics, ML, service</p>
+    <ul>
+      <li>Analyse exploratoire, bibliothèque de features, cube Gold</li>
+      <li>Modèles MLlib, MLflow, scoring batch et en flux</li>
+      <li>API FastAPI, accès par rôle, script d'effacement RGPD</li>
+    </ul>
+  </div>
+</div>
+<p style="margin-top:4px"><span class="who X">2</span> <b>En commun :</b> maquette et application web, réconciliation Lambda, boucle de retour, rapport, slides, répétitions. Une revue croisée du code a lieu chaque semaine.</p>
+
+<h2>5. Risques et parades</h2>
+<table>
+  <tr><th style="width:27%">Risque</th><th style="width:9%">Impact</th><th>Parade</th></tr>
+  <tr><td>Mémoire insuffisante pour lancer toute la stack</td><td>Élevé</td><td>Profils Docker Compose (on lance seulement ce qui est utile), Spark en mode local, OpenMetadata démarré uniquement pour la partie gouvernance ; minimum 16 Go de RAM</td></tr>
+  <tr><td>Échec de la démo en direct</td><td>Élevé</td><td>Données de démonstration préchargées, script de démo écrit, 3 répétitions et une <b>vidéo de secours</b></td></tr>
+  <tr><td>Retard sur le pipeline à cause de l'interface</td><td>Moyen</td><td>L'application démarre seulement après J4 ; temps limité par écran ; gel à la fin de S7</td></tr>
+  <tr><td>Données SGCC incomplètes, classes déséquilibrées</td><td>Moyen</td><td>Règles GE et imputation documentées ; pondération des classes ; métriques AUC-PR et précision@k plutôt que l'accuracy</td></tr>
+  <tr><td>Logique dupliquée entre batch et speed (Lambda)</td><td>Moyen</td><td>Une seule bibliothèque de features, testée et importée par les deux chemins</td></tr>
+  <tr><td>Charge d'un binôme sur un projet prévu pour trois</td><td>Moyen</td><td>Périmètre fixé dès J0 ; options marquées « bonus » (KMeans, carte avancée) faites seulement s'il reste du temps</td></tr>
+</table>
+
+<h2>6. Rituels de travail</h2>
+<ul>
+  <li><b>Git :</b> branche <code>main</code> protégée, une branche par fonctionnalité, fusion après relecture par l'autre membre.</li>
+  <li><b>Point hebdomadaire</b> (30 min) : jalon atteint ou non, blocages, ajustement du planning.</li>
+  <li><b>Le rapport s'écrit au fil de l'eau :</b> chaque étape terminée ajoute sa section (choix, captures, chiffres). En S8, il ne reste qu'à relire.</li>
+</ul>
+
+<script>
+// [tâche, responsable (IA | IL | X), semaine de début, semaine de fin, jalon affiché en fin de barre]
+const W = 9; // S0..S8
+const plan = [
+  ["Phase 0 — Lancement"],
+  ["Envoyer la fiche, obtenir la validation (binôme, équivalent Superset)", "X", 0, 0, "J0"],
+  ["Dépôt Git, structure du projet, tableau de suivi", "IA", 0, 0],
+  ["Phase 1 — Socle et données"],
+  ["docker-compose : Kafka, Kafka Connect, Debezium, PostgreSQL, MinIO, Spark", "IA", 1, 1],
+  ["Simulateur de compteurs (débit réglable)", "IA", 1, 1],
+  ["Référentiel clients (Faker, quartiers de Casablanca) et table des contrôles", "IA", 1, 1],
+  ["Analyse exploratoire de SGCC (valeurs manquantes, déséquilibre)", "IL", 1, 1],
+  ["Maquette visuelle de l'application (2 écrans)", "X", 1, 1, "J1"],
+  ["Phase 2 — Ingestion et Bronze"],
+  ["Connecteurs Debezium (clients, contrats, contrôles) et Kafka Connect", "IA", 2, 2],
+  ["Structured Streaming Kafka → Bronze ; chargement batch CSV → Bronze", "IA", 2, 2, "J2"],
+  ["Premier modèle de référence sur les données brutes", "IL", 2, 2],
+  ["Phase 3 — Silver et qualité"],
+  ["Suite Great Expectations à l'entrée de Silver et table de quarantaine", "IA", 3, 3],
+  ["Pivot large → long, dédoublonnage, typage, pseudonymisation", "IA", 3, 3, "J3"],
+  ["Bibliothèque commune de features (batch et streaming)", "IL", 3, 4],
+  ["Phase 4 — Gold, cube et ML"],
+  ["Gold batch : cube des pertes (CUBE / ROLLUP)", "IL", 4, 4],
+  ["Gold speed : agrégats temps réel et alertes ; réconciliation Lambda", "X", 4, 5],
+  ["Entraînement LR / RF / GBT, validation croisée, MLflow (suivi et registre)", "IL", 4, 5],
+  ["Scoring batch et scoring en flux", "IL", 5, 5, "J4"],
+  ["Phase 5 — Orchestration et monitoring"],
+  ["DAG Airflow de bout en bout (ingestion → GE → Gold → ML → scoring)", "IA", 5, 6],
+  ["Boucle de retour : contrôles terrain → réentraînement", "X", 6, 6],
+  ["Prometheus et Grafana (débit, retard Kafka, alertes, durées)", "IA", 6, 6, "J5"],
+  ["Phase 6 — Application web et gouvernance"],
+  ["API FastAPI (KPI, cube, clients, scores) et WebSocket des alertes", "IL", 6, 6],
+  ["Front Next.js : 6 écrans animés, Grafana intégré", "X", 6, 7],
+  ["OpenMetadata : catalogue, champs personnels marqués, lignage", "IA", 6, 7],
+  ["Accès par rôle, secrets, effacement RGPD (DELETE + VACUUM), conservation", "IL", 7, 7, "J6"],
+  ["Phase 7 — Livrables et soutenance"],
+  ["README, docker-compose final, script de génération des données", "IA", 7, 8],
+  ["Rapport (15 à 20 p) et slides (10 à 15)", "X", 7, 8],
+  ["Fiche de contribution, script de démo, 3 répétitions, vidéo de secours", "X", 8, 8, "J7"],
+];
+const col = { IA: "var(--ia)", IL: "var(--il)", X: "var(--both)" };
+const t = document.getElementById("gantt");
+let h = '<tr><th>Tâche</th><th class="own">Qui</th>';
+for (let w = 0; w < W; w++) h += `<th class="wk">S${w}</th>`;
+h += "</tr>";
+for (const [name, who, a, b, ms] of plan) {
+  if (!who) { h += `<tr class="phase"><td colspan="${W + 2}">${name}</td></tr>`; continue; }
+  h += `<tr><td class="task">${name}${ms ? ` <span class="ms">◆ ${ms}</span>` : ""}</td><td class="own"><span class="who ${who}">${who === "X" ? "2" : who}</span></td>`;
+  for (let w = 0; w < W; w++) h += `<td class="wk">${w >= a && w <= b ? `<div style="background:${col[who]}"></div>` : ""}</td>`;
+  h += "</tr>";
+}
+t.innerHTML = h;
+</script>
+</body>
+</html>

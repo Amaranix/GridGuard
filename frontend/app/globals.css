@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #17212b;
+  --color-ink-2: #263442;
+  --color-ink-soft: #c9d4de;
+  --color-paper: #eef2f5;
+  --color-panel: #ffffff;
+  --color-band: #e3e9ee;
+  --color-rule: #d3dce3;
+  --color-muted: #4e5d6b;
+  --color-sea: #cfe3ee;
+  --color-sea-line: #9cc2d6;
+  --color-land: #f1efe8;
+  --color-data: #2b6cb0;
+  --color-vig-green: #3e9b5f;
+  --color-vig-yellow: #f2c230;
+  --color-vig-orange: #e8742a;
+  --color-vig-red: #b3261e;
+
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  scrollbar-color: #9fb0bf var(--color-paper);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-vig-yellow);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-data);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Map and chart lettering is set in viewBox units; enlarge it when the SVG shrinks on phones. */
+.map-label { font-size: 15px; }
+.map-pct { font-size: 14px; }
+.map-iso { font-size: 14px; }
+.chart-axis { font-size: 15px; }
+@media (max-width: 640px) {
+  .map-label { font-size: 30px; }
+  .map-pct { font-size: 28px; }
+  .map-minor, .map-decor, .map-iso { display: none; }
+  .chart-axis { font-size: 30px; }
+}
+
+/* Isolines reshape smoothly where the browser can interpolate `d`. */
+.isoline,
+.isoband {
+  transition: d 900ms var(--ease-out-expo), opacity 300ms;
+}
+
+/* Named apart from Tailwind's own `ping` keyframes, which would otherwise win. */
+@keyframes gg-alert-ping {
+  from { r: 6; opacity: 0.9; }
+  to { r: 46; opacity: 0; }
+}
+.ping {
+  animation: gg-alert-ping 1.6s var(--ease-out-expo) forwards;
+}
+
+@keyframes livepulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.livedot {
+  animation: livepulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

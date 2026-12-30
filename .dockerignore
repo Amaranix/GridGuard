@@ -1,0 +1,8 @@
+data
+frontend
+**/node_modules
+**/.next
+**/__pycache__
+livrables
+.impeccable
+*.pdf

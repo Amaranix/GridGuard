@@ -1,0 +1,246 @@
+# GridGuard — plateforme Big Data de détection de la fraude électrique (architecture Lambda).
+# Démarrage : voir README.md. Tout tient dans ~7 Go de RAM Docker.
+name: gridguard
+
+x-env: &lake-env
+  S3_ENDPOINT: http://minio:9000
+  AWS_ACCESS_KEY_ID: gridguard
+  AWS_SECRET_ACCESS_KEY: gridguard-secret
+  AWS_REGION: us-east-1
+  KAFKA_BOOTSTRAP: kafka:9092
+  PG_DSN: postgresql://gridguard:gridguard@postgres:5432/gridguard
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  PSEUDO_SALT: ${PSEUDO_SALT:-gridguard-emsi-2026}
+
+services:
+  # ---------- Sources ----------
+  postgres:
+    image: postgres:16
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_wal_senders=4", "-c", "max_replication_slots=4", "-c", "shared_buffers=128MB"]
+    environment:
+      POSTGRES_USER: gridguard
+      POSTGRES_PASSWORD: gridguard
+      POSTGRES_DB: gridguard
+    ports: ["5433:5432"]
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gridguard -d gridguard"]
+      interval: 5s
+      retries: 20
+
+  # ---------- Ingestion ----------
+  kafka:
+    image: apache/kafka:3.8.0
+    ports: ["29092:29092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_LOG_RETENTION_HOURS: 12
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms256m
+    volumes: [kafka:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null"]
+      interval: 10s
+      retries: 20
+
+  connect:
+    image: quay.io/debezium/connect:2.7.3.Final
+    depends_on:
+      kafka: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    ports: ["8083:8083"]
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: gridguard-connect
+      CONFIG_STORAGE_TOPIC: connect_configs
+      OFFSET_STORAGE_TOPIC: connect_offsets
+      STATUS_STORAGE_TOPIC: connect_status
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      HEAP_OPTS: -Xms192m -Xmx384m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf localhost:8083/connectors >/dev/null"]
+      interval: 10s
+      retries: 30
+
+  # ---------- Stockage (lakehouse) ----------
+  minio:
+    image: bitnamilegacy/minio:2024.10.13 # MinIO no longer publishes images on Docker Hub
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      MINIO_ROOT_USER: gridguard
+      MINIO_ROOT_PASSWORD: gridguard-secret
+      MINIO_DEFAULT_BUCKETS: lakehouse,mlflow
+    volumes: [minio:/bitnami/minio/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf localhost:9000/minio/health/live"]
+      interval: 5s
+      retries: 20
+
+  # One-shot: create buckets and land the raw SGCC file in the landing zone.
+  minio-init:
+    image: bitnamilegacy/minio:2024.10.13
+    depends_on:
+      minio: { condition: service_healthy }
+    environment: { HOME: /tmp }
+    volumes: ["./data/raw:/raw:ro"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mc alias set lake http://minio:9000 gridguard gridguard-secret &&
+        mc mb -p lake/lakehouse lake/mlflow &&
+        (mc stat lake/lakehouse/landing/sgcc/data.csv >/dev/null 2>&1 || mc cp /raw/data.csv lake/lakehouse/landing/sgcc/data.csv)
+
+  # ---------- Traitement (Spark : batch via Airflow, speed layer en continu) ----------
+  spark-streaming:
+    build: { context: ., dockerfile: spark/Dockerfile }
+    image: gridguard-spark:latest
+    depends_on:
+      kafka: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+    environment:
+      <<: *lake-env
+      SPARK_DRIVER_MEMORY: 1200m # JVM heap; the in-memory window and pandas live in the Python driver
+    command: ["python3", "-m", "jobs.streaming"]
+    volumes: ["./gridguard:/app/gridguard:ro", "./jobs:/app/jobs:ro"]
+    restart: unless-stopped
+    mem_limit: 3000m
+
+  # Image used by Airflow's DockerOperator for batch jobs (also runnable by hand:
+  # docker compose run --rm spark-job jobs.ingest_sgcc).
+  spark-job:
+    image: gridguard-spark:latest
+    profiles: ["tools"]
+    environment:
+      <<: *lake-env
+    entrypoint: ["python3", "-m"]
+    volumes: ["./gridguard:/app/gridguard:ro", "./jobs:/app/jobs:ro"]
+
+  # ---------- Orchestration et MLOps ----------
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.17.2
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+    ports: ["5000:5000"]
+    volumes: [mlflow:/mlflow]
+
+  airflow:
+    image: apache/airflow:2.10.3-python3.11
+    depends_on:
+      postgres: { condition: service_healthy }
+    user: "0:0" # needs the Docker socket to launch Spark job containers
+    ports: ["8081:8080"] # 8080 is often taken (Oracle XE)
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://gridguard:gridguard@postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      GRIDGUARD_NETWORK: gridguard_default
+      PSEUDO_SALT: ${PSEUDO_SALT:-gridguard-emsi-2026}
+    command: ["bash", "-c", "airflow db migrate && (airflow users create -u admin -p admin -r Admin -f Admin -l GridGuard -e admin@gridguard.local || true) && airflow pools set spark 1 'Spark jobs, one at a time (RAM)' && (airflow scheduler & airflow webserver)"]
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf localhost:8080/health"]
+      interval: 15s
+      retries: 30
+
+  # ---------- Service (serving layer) ----------
+  api:
+    build: { context: ., dockerfile: services/Dockerfile }
+    image: gridguard-py:latest
+    depends_on:
+      kafka: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    ports: ["8000:8000"]
+    environment:
+      <<: *lake-env
+      AIRFLOW_URL: http://airflow:8080
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    volumes: ["./gridguard:/app/gridguard:ro", "./api:/app/api:ro"]
+    restart: unless-stopped
+
+  # One-shot: generate the synthetic customer base (names, districts, tariffs) in PostgreSQL,
+  # then register the Debezium connector (initial snapshot + CDC).
+  seed:
+    image: gridguard-py:latest
+    depends_on:
+      postgres: { condition: service_healthy }
+      connect: { condition: service_healthy }
+    environment: { <<: *lake-env, CONNECT_URL: "http://connect:8083" }
+    volumes: ["./data/raw:/data/raw:ro", "./infra/connect:/connect:ro", "./simulator:/app/simulator:ro", "./gridguard:/app/gridguard:ro"]
+    command: ["python", "-m", "simulator.seed"]
+
+  # Smart-meter simulator: replays the last 60 days of SGCC as live readings.
+  simulator:
+    image: gridguard-py:latest
+    profiles: ["live"]
+    depends_on:
+      kafka: { condition: service_healthy }
+    environment:
+      <<: *lake-env
+      DAY_SECONDS: ${DAY_SECONDS:-20} # one simulated day every 20 s: the speed layer scores each day in 10-20 s
+    volumes: ["./data/raw:/data/raw:ro", "./simulator:/app/simulator:ro", "./gridguard:/app/gridguard:ro"]
+    command: ["python", "-m", "simulator.replay"]
+    restart: unless-stopped
+
+  frontend:
+    build: { context: ./frontend, args: { NEXT_PUBLIC_API_URL: "http://localhost:8000" } }
+    image: gridguard-frontend:latest
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+  # ---------- Supervision ----------
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    command: ["--kafka.server=kafka:9092"]
+    depends_on:
+      kafka: { condition: service_healthy }
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    ports: ["9090:9090"]
+    volumes: ["./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports: ["3001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  pg:
+  kafka:
+  minio:
+  mlflow:

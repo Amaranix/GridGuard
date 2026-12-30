@@ -1,0 +1,20 @@
+{
+  "name": "gridguard-postgres",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "gridguard",
+    "database.password": "gridguard",
+    "database.dbname": "gridguard",
+    "topic.prefix": "pg",
+    "table.include.list": "public.customers,public.inspections",
+    "slot.name": "gridguard",
+    "publication.name": "gridguard",
+    "publication.autocreate.mode": "filtered",
+    "snapshot.mode": "initial",
+    "decimal.handling.mode": "double",
+    "tombstones.on.delete": "false"
+  }
+}
